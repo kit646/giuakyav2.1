@@ -28,6 +28,8 @@ function toIndexItem(test) {
   if (test.test_number !== undefined) entry.test_number = test.test_number
   if (test.isOnline !== undefined) entry.isOnline = test.isOnline
   if (test.paper_type !== undefined) entry.paper_type = test.paper_type
+  if (test.isFinalCK !== undefined) entry.isFinalCK = test.isFinalCK
+  if (test.ckLabel !== undefined) entry.ckLabel = test.ckLabel
   if (test.docTab !== undefined) entry.docTab = test.docTab
   if (test.highExamProb !== undefined) entry.highExamProb = test.highExamProb
   if (test.highExamProbParts !== undefined) entry.highExamProbParts = test.highExamProbParts
@@ -60,6 +62,10 @@ const indexPayload = {
       })()
     : null,
   online_tests: (allData.online_tests || []).map((t) => {
+    detailSizes.push({ id: t.test_id, bytes: writeTestDetail(t) })
+    return toIndexItem(t)
+  }),
+  final_ck_tests: (allData.final_ck_tests || []).map((t) => {
     detailSizes.push({ id: t.test_id, bytes: writeTestDetail(t) })
     return toIndexItem(t)
   }),

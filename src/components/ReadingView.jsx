@@ -666,9 +666,13 @@ export default function ReadingView({
                                   </div>
                                 </div>
                               ) : (
-                                <div className="bg-white p-4 rounded-lg border-2 border-slate-300 font-mono text-sm font-bold text-center tracking-wide text-slate-800 uppercase shadow-xs space-y-1">
+                                <div className={`bg-white p-4 rounded-lg border-2 border-slate-300 font-mono text-sm font-semibold text-slate-800 shadow-xs space-y-1.5 whitespace-pre-line ${
+                                  q.stimulus_type === 'sign' || q.stimulus_type === 'notice'
+                                    ? 'text-center tracking-wide uppercase font-bold'
+                                    : 'text-left leading-relaxed'
+                                }`}>
                                   {q.stimulus_header && (
-                                    <div className="text-brand-800 font-extrabold">{q.stimulus_header}</div>
+                                    <div className="text-brand-800 font-extrabold uppercase text-center">{q.stimulus_header}</div>
                                   )}
                                   <div>{q.stimulus_text || q.text || q.prompt}</div>
                                 </div>
@@ -846,9 +850,13 @@ export default function ReadingView({
                             />
                           </div>
                         ) : (
-                          <div className="bg-white p-3 rounded-lg border border-slate-300 font-mono text-xs font-bold text-center tracking-wide text-slate-800 uppercase space-y-1">
+                          <div className={`bg-white p-3 rounded-lg border border-slate-300 font-mono text-xs font-semibold text-slate-800 space-y-1 whitespace-pre-line ${
+                            q.stimulus_type === 'sign' || q.stimulus_type === 'notice'
+                              ? 'text-center tracking-wide uppercase font-bold'
+                              : 'text-left leading-relaxed'
+                          }`}>
                             {q.stimulus_header && (
-                              <div className="text-brand-800 font-extrabold">{q.stimulus_header}</div>
+                              <div className="text-brand-800 font-extrabold uppercase text-center">{q.stimulus_header}</div>
                             )}
                             <div>{q.stimulus_text || q.text}</div>
                           </div>

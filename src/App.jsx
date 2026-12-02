@@ -563,7 +563,7 @@ export default function App() {
       <main ref={mainRef} className={isMobileMode ? 'flex-1 w-full max-w-lg mx-auto' : 'flex-1 w-full'}>
         {currentView === 'dashboard' && (
           <Dashboard
-            tests={[...(masterData.tests || []), ...(masterData.online_tests || [])]}
+            tests={[...(masterData.tests || []), ...(masterData.online_tests || []), ...(masterData.final_ck_tests || [])]}
             sampleTest={masterData.sample_test}
             progress={progress}
             savedCounts={savedCounts}

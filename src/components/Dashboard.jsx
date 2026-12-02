@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react'
-import { BookOpen, Headphones, Award, Clock, ArrowRight, Play, CheckCircle2, RotateCcw, Sparkles, Flame, Check, Globe, Monitor } from 'lucide-react'
+import { BookOpen, Headphones, Award, Clock, ArrowRight, Play, CheckCircle2, RotateCcw, Sparkles, Flame, Check, Globe, Monitor, GraduationCap } from 'lucide-react'
 import {
   useGSAP,
   animateEntrance,
@@ -43,13 +43,14 @@ export default function Dashboard({
     { scope: scopeRef, dependencies: [filter, isMobileMode], revertOnUpdate: true }
   )
 
-  // Separate official tests, online practice tests, and Google Doc tests
+  // Separate official tests, online practice tests, Final CK tests, and Google Doc tests
   const allCombinedTests = [
     ...(sampleTest ? [{ ...sampleTest, isSample: true }] : []),
     ...tests
   ]
-  const officialTests = allCombinedTests.filter(t => !t.isOnline)
-  const onlineTests = tests.filter(t => t.isOnline)
+  const officialTests = allCombinedTests.filter(t => !t.isOnline && !t.isFinalCK)
+  const onlineTests = allCombinedTests.filter(t => t.isOnline && !t.isFinalCK)
+  const finalCKTests = allCombinedTests.filter(t => t.isFinalCK)
   const docTests = allCombinedTests
     .filter(t => t.docTab || t.highExamProb)
     .sort((a, b) => {
@@ -66,6 +67,8 @@ export default function Dashboard({
     displayItems = officialTests
   } else if (filter === 'online') {
     displayItems = onlineTests
+  } else if (filter === 'ck') {
+    displayItems = finalCKTests
   } else if (filter === 'doc') {
     displayItems = docTests
   } else if (filter === 'reading') {
@@ -94,7 +97,7 @@ export default function Dashboard({
           </h1>
 
           <p className="text-slate-100 text-sm sm:text-base leading-relaxed">
-            Học tập nhẹ nhàng với <strong>8 đề thi thật</strong> từ <em>Ready for A2 Key for Schools</em> + <strong>Đề mẫu giữa kỳ</strong> + <strong>{onlineTests.length} đề luyện thêm online</strong> ({onlineTests.filter(t => t.paper_type === 'listening').length} đề Listening & {onlineTests.filter(t => t.paper_type !== 'listening').length} đề Reading/Use of English). Tích hợp 100% audio MP3 bản xứ, hỗ trợ song ngữ Việt – Anh và tự động chấm điểm theo thang 100 (tối đa 100 điểm).
+            Học tập nhẹ nhàng với <strong>8 đề thi thật</strong> từ <em>Ready for A2 Key for Schools</em> + <strong>Đề mẫu giữa kỳ</strong> + <strong>{onlineTests.length} đề luyện thêm online</strong> + <strong>{finalCKTests.length} đề Tiếng Anh CK (Cuối kỳ)</strong>. Tích hợp 100% audio MP3 bản xứ, hỗ trợ song ngữ Việt – Anh và tự động chấm điểm theo thang 100 (tối đa 100 điểm).
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -155,6 +158,7 @@ export default function Dashboard({
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
             {filter === 'online' ? `Bộ Đề Luyện Thêm (Online Practice - ${onlineTests.length} Đề)` : 
              filter === 'official' ? 'Bộ Đề Chính Thức (Ready for A2 Key & Mẫu)' :
+             filter === 'ck' ? `Bộ Đề Tiếng Anh Cuối Kỳ (Tiếng Anh CK - ${finalCKTests.length} Đề)` :
              filter === 'doc' ? `Bộ Đề Từ Link Doc (${docTests.length} Đề • Đánh dấu tỷ lệ ra thi cao)` :
              'Danh Sách Đề Thi Cambridge A2 Key'}
           </h2>
@@ -206,6 +210,21 @@ export default function Dashboard({
           >
             <Globe className="w-3.5 h-3.5" />
             <span>Bộ Luyện Thêm ({onlineTests.length})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'ck'}
+            onClick={() => setFilter('ck')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+              filter === 'ck'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
+            }`}
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            <span>Tiếng Anh CK ({finalCKTests.length})</span>
           </button>
 
           <button
@@ -275,6 +294,8 @@ export default function Dashboard({
               className={`gsap-test-card rounded-2xl border bg-white p-6 shadow-card hover:shadow-card-hover transition-[box-shadow,border-color] duration-200 flex flex-col justify-between ${
                 item.highExamProb
                   ? 'border-rose-300 ring-2 ring-rose-500/15 hover:border-rose-400'
+                  : item.isFinalCK
+                  ? 'border-emerald-300 ring-2 ring-emerald-500/15 hover:border-emerald-400'
                   : item.isSample 
                   ? 'border-sunny-300 ring-2 ring-sunny-400/20' 
                   : item.isOnline
@@ -287,13 +308,17 @@ export default function Dashboard({
                 <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                      item.isSample 
+                      item.isFinalCK
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                        : item.isSample 
                         ? 'bg-sunny-100 text-sunny-800' 
                         : item.isOnline
                         ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'
                         : 'bg-brand-50 text-brand-700'
                     }`}>
-                      {item.isSample 
+                      {item.isFinalCK
+                        ? `Tiếng Anh CK • ${item.paper_type === 'listening' ? 'Listening' : 'Reading'}`
+                        : item.isSample 
                         ? 'Mid-Course Sample Test' 
                         : item.isOnline
                         ? `Online Practice • ${item.paper_type === 'listening' ? 'Listening' : 'Reading'}`
@@ -308,7 +333,7 @@ export default function Dashboard({
                   </div>
 
                   <span className="text-xs text-slate-500 font-semibold">
-                    {item.isSample ? 'Đề Mẫu Giữa Kỳ' : item.isOnline ? 'EnglishPracticeTest' : 'Ready for A2 Key'}
+                    {item.isFinalCK ? (item.ckLabel || 'Đề Cuối Kỳ') : item.isSample ? 'Đề Mẫu Giữa Kỳ' : item.isOnline ? 'EnglishPracticeTest' : 'Ready for A2 Key'}
                   </span>
                 </div>
 

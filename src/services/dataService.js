@@ -26,7 +26,7 @@ export const loadMasterData = async () => {
     const data = await res.json()
     cachedMasterData = data
     // Warm detail cache from full payload if fallback was used
-    ;[...(data.tests || []), ...(data.online_tests || []), data.sample_test]
+    ;[...(data.tests || []), ...(data.online_tests || []), ...(data.final_ck_tests || []), data.sample_test]
       .filter(Boolean)
       .forEach((t) => {
         if (t.test_id) testDetailCache.set(t.test_id, t)
