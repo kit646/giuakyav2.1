@@ -518,7 +518,9 @@ export const gradePaper = (paperData, userAnswers = {}) => {
 
         // Extract specific evidence quote from passage or transcript
         let evidenceQuote = null
-        if (clozeContext) {
+        if (q.evidence_quote || q.evidence) {
+          evidenceQuote = q.evidence_quote || q.evidence
+        } else if (clozeContext) {
           evidenceQuote = clozeContext.fullSentence
         } else if (isMultipleMatchingPart && passageText && isMultipleChoiceOrMatching) {
           // Reading Part 2: Matching 3 people (A, B, C)
@@ -535,8 +537,8 @@ export const gradePaper = (paperData, userAnswers = {}) => {
             [q.question || q.prompt, correctOptionText || correctAns]
           )
         } else if (q.stimulus_text || q.text) {
-          // Reading Part 1 short notice
-          evidenceQuote = q.stimulus_text || q.text
+          // Reading Part 1 short notice (include header if present)
+          evidenceQuote = [q.stimulus_header, q.stimulus_text || q.text].filter(Boolean).join('\n')
         } else if (fullTranscript) {
           // Listening Parts 1-5
           evidenceQuote = findBestEvidenceSentence(
@@ -595,6 +597,7 @@ export const gradePaper = (paperData, userAnswers = {}) => {
           prefix: q.prefix || '',
           suffix: q.suffix || '',
           formTitle: part.form_title || null,
+          stimulusHeader: q.stimulus_header || null,
           stimulusText: q.stimulus_text || q.text || null,
           passageTitle,
           options: allOptions,

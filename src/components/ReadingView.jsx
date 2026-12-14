@@ -269,7 +269,10 @@ export default function ReadingView({
             {parts.map((p, idx) => {
               const isSelected = activePartIndex === idx
               const partQuestions = p.questions || []
-              const partAnswered = partQuestions.filter(q => answers[q.question_number || q.number] !== undefined).length
+              const partAnswered = partQuestions.filter(q => {
+                const v = answers[q.question_number || q.number]
+                return v !== undefined && String(v).trim() !== ''
+              }).length
               const isDone = partQuestions.length > 0 && partAnswered === partQuestions.length
 
               return (

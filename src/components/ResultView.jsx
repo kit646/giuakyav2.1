@@ -576,8 +576,11 @@ export default function ResultView({
                           className="max-h-44 object-contain rounded-lg mx-auto bg-white p-2 border border-slate-200"
                         />
                       ) : (
-                        <div className="p-3 bg-white rounded-lg border border-slate-300 font-mono text-xs sm:text-sm font-bold text-slate-800 text-center">
-                          {q.stimulusText}
+                        <div className="p-3 bg-white rounded-lg border border-slate-300 font-mono text-xs sm:text-sm font-bold text-slate-800 text-center whitespace-pre-line space-y-1">
+                          {q.stimulusHeader && (
+                            <div className="text-brand-800 font-extrabold uppercase">{q.stimulusHeader}</div>
+                          )}
+                          <div>{q.stimulusText}</div>
                         </div>
                       )}
                     </div>
