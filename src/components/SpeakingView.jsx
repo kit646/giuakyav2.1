@@ -1016,20 +1016,24 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
       rec.continuous = true
       rec.interimResults = true
 
+      // Keep prior recognized words across SpeechRecognition restarts within the same question
+      let baseFinalStr = finalTranscriptRef.current ? `${finalTranscriptRef.current} ` : ''
+
       rec.onresult = (event) => {
         if (activeStepTokenRef.current !== stepToken || phaseRef.current !== 'RECORDING') return
-        let finalStr = ''
+        let sessionFinalStr = ''
         let interimStr = ''
         for (let i = 0; i < event.results.length; i++) {
           const transcriptPiece = event.results[i][0].transcript
           if (event.results[i].isFinal) {
-            finalStr += transcriptPiece + ' '
+            sessionFinalStr += transcriptPiece + ' '
           } else {
             interimStr += transcriptPiece
           }
         }
-        finalTranscriptRef.current = finalStr.trim()
-        liveTranscriptRef.current = (finalStr + interimStr).trim()
+        const combinedFinal = (baseFinalStr + sessionFinalStr).trim()
+        finalTranscriptRef.current = combinedFinal
+        liveTranscriptRef.current = (baseFinalStr + sessionFinalStr + interimStr).trim()
         if (mountedRef.current && liveTranscriptRef.current) {
           setLiveTranscriptUI(liveTranscriptRef.current)
         }
@@ -1039,6 +1043,7 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
 
       rec.onend = () => {
         if (activeStepTokenRef.current === stepToken && phaseRef.current === 'RECORDING') {
+          baseFinalStr = finalTranscriptRef.current ? `${finalTranscriptRef.current} ` : ''
           try {
             rec.start()
           } catch (e) {}
@@ -1173,10 +1178,10 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
     finalTranscriptRef.current = ''
     audioChunksRef.current = []
 
-    setPromptVisible(false)
-    setRevealedPrompt('')
-    setShowRecordingMonitor(false)
-    setLiveTranscriptUI('Speak clearly after the chime sound...')
+    setPromptVisible(true)
+    setRevealedPrompt(step.prompt)
+    setShowRecordingMonitor(true)
+    setLiveTranscriptUI('Speak clearly after the chime — your English subtitles will appear here...')
     setNextBtnDisabled(true)
     setTimerCaptionTop('Wait for chime')
     setTimerHelperNote('Wait for the chime before speaking.')
@@ -1247,9 +1252,15 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
       mediaStreamRef.current.getAudioTracks().some((t) => t.readyState === 'live')
 
     setShowRecordingMonitor(true)
+    const hasSpeechRec = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
     if (finalStreamReady) {
       startRecordingForStep()
-      startBrowserSpeechRecognition(stepToken)
+      if (hasSpeechRec) {
+        setLiveTranscriptUI('Listening... speak in English now.')
+        startBrowserSpeechRecognition(stepToken)
+      } else {
+        setLiveTranscriptUI('Voice audio is recording (live English subtitles require Chrome or Edge).')
+      }
       startRmsMonitoring()
     } else {
       setAudioLevelLabel('Mic blocked')
@@ -1581,20 +1592,9 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
                   {currentStep.label}
                 </div>
 
-                {!promptVisible ? (
-                  <div className="py-6">
-                    <p className="text-xl sm:text-2xl font-semibold text-slate-400 leading-snug">
-                      Listening to examiner instructions...
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-400 mt-2">
-                      The question will appear on screen as soon as the examiner reads it.
-                    </p>
-                  </div>
-                ) : (
-                  <h2 className="speaking-question-reveal text-2xl sm:text-3xl font-bold text-slate-900 leading-snug tracking-tight">
-                    {revealedPrompt}
-                  </h2>
-                )}
+                <h2 className="speaking-question-reveal text-2xl sm:text-3xl font-bold text-slate-900 leading-snug tracking-tight">
+                  {revealedPrompt || currentStep.prompt}
+                </h2>
               </div>
 
               <div className="mt-8 space-y-3">
@@ -1610,18 +1610,6 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 font-medium leading-snug">{examinerCaption}</p>
                 </div>
-
-                {showRecordingMonitor && (
-                  <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-rose-700 uppercase tracking-wider">
-                        Recording Your Voice
-                      </span>
-                      <span className="text-xs font-semibold text-rose-600">{audioLevelLabel}</span>
-                    </div>
-                    <p className="text-sm text-slate-700 min-h-[22px] leading-relaxed">{liveTranscriptUI}</p>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -1666,6 +1654,44 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
                 <p className="text-xs text-slate-500">{timerHelperNote}</p>
               </div>
             </div>
+          </div>
+
+          {/* Bottom Live English Subtitles Status Bar */}
+          <div className="bg-slate-900 text-white px-5 sm:px-8 py-4 border-t border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                    phase === 'RECORDING'
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-slate-800 text-slate-300 border border-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      phase === 'RECORDING' ? 'bg-white animate-pulse' : 'bg-slate-400'
+                    }`}
+                  />
+                  {phase === 'RECORDING' ? 'Live EN Subtitles' : 'Standby'}
+                </span>
+                <span className="text-xs font-semibold text-slate-300">
+                  Phụ đề tiếng Anh những từ bạn nói
+                </span>
+              </div>
+              <span className="text-xs font-semibold text-rose-300">
+                {phase === 'RECORDING' ? audioLevelLabel : 'Wait for chime'}
+              </span>
+            </div>
+            <p
+              aria-live="polite"
+              className={`text-sm sm:text-base leading-relaxed min-h-[24px] ${
+                phase === 'RECORDING' && liveTranscriptRef.current
+                  ? 'text-white font-medium'
+                  : 'text-slate-400 italic'
+              }`}
+            >
+              {liveTranscriptUI}
+            </p>
           </div>
 
           <div className="px-6 py-4 bg-rose-50/70 border-t border-rose-200/80 flex flex-col items-center justify-center gap-2">
