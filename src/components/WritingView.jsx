@@ -1,0 +1,781 @@
+import React, { useState, useEffect } from 'react'
+import { PenLine, FileDown, CheckCircle2, ArrowLeft, RotateCcw } from 'lucide-react'
+
+const STORAGE_KEY = 'a2_writing_test_01_draft'
+
+function countWords(text) {
+  const trimmed = String(text || '').trim()
+  if (!trimmed) return 0
+  return trimmed.split(/\s+/).filter(Boolean).length
+}
+
+function clampIntegerScore(val) {
+  const parsed = Number(val)
+  if (!Number.isFinite(parsed)) return 0
+  const rounded = Math.round(parsed)
+  if (rounded < 0) return 0
+  if (rounded > 5) return 5
+  return rounded
+}
+
+function formatExactDecimal(num) {
+  return String(Number(num.toFixed(6)))
+}
+
+function splitSentences(text) {
+  return String(text || '')
+    .split(/[.!?\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
+function detectGrammarAndVocabularyErrors(text, partNum) {
+  const clean = String(text || '').trim()
+  const grammarErrors = []
+  const vocabularyErrors = []
+
+  if (!clean) {
+    grammarErrors.push('No writing provided for grammar check.')
+    vocabularyErrors.push('No writing provided for vocabulary check.')
+    return { grammarErrors, vocabularyErrors }
+  }
+
+  const words = clean.split(/\s+/).filter(Boolean)
+  const wc = words.length
+  const rawSentences = clean.match(/[^.!?\n]+[.!?\n]?/g) || [clean]
+  const sentences = rawSentences.map((s) => s.trim()).filter(Boolean)
+  const lower = clean.toLowerCase()
+
+  // --- GRAMMAR CHECKS ---
+  if (sentences.length <= 1 && wc > 0) {
+    grammarErrors.push(`[Sentence Structure] "${clean}" -> Only one sentence/fragment; separate complete sentences properly.`)
+  }
+
+  for (const sent of sentences) {
+    const thirdPersonSlip = sent.match(/\b(?:he|she|it)\s+(?:have|go|do|study|work|live|visit|like|want|make|come|eat|drink)\b/i)
+    if (thirdPersonSlip) {
+      grammarErrors.push(`[Subject-Verb Agreement] "${thirdPersonSlip[0]}" in "${sent}" -> Use third-person singular verb form (has, goes, studies, works, lives, visits, likes).`)
+    }
+
+    const pluralSlip = sent.match(/\b(?:i|we|they)\s+(?:was|has|goes|does|studies|works|lives|visits)\b/i)
+    if (pluralSlip) {
+      grammarErrors.push(`[Subject-Verb Agreement] "${pluralSlip[0]}" in "${sent}" -> Verb form does not match subject.`)
+    }
+
+    const pluralNounSlip = sent.match(/\b(?:two|three|four|five|many|several|some|few)\s+([a-z]+)\b/gi)
+    if (pluralNounSlip) {
+      for (const matchStr of pluralNounSlip) {
+        const parts = matchStr.trim().split(/\s+/)
+        const noun = (parts[1] || '').toLowerCase().replace(/[^a-z]/g, '')
+        if (
+          noun &&
+          noun.length > 2 &&
+          !noun.endsWith('s') &&
+          !['people', 'children', 'men', 'women', 'places', 'years'].includes(noun)
+        ) {
+          grammarErrors.push(`[Plural Noun] "${matchStr}" in "${sent}" -> Use plural noun form after a plural determiner/number.`)
+        }
+      }
+    }
+
+    if (partNum === 1 && /\baunt\b/i.test(sent) && !/\b(was|were|studied|worked|graduated|lived|went|had|became|born)\b/i.test(sent)) {
+      grammarErrors.push(`[Past Tense] "${sent}" -> Missing past-tense verb for a life story event.`)
+    }
+
+    if (/\b(?:want to|like to|plan to|decide to|hope to)\s+([a-z]+(?:ed|ing|s))\b/i.test(sent)) {
+      const infHit = sent.match(/\b(?:want to|like to|plan to|decide to|hope to)\s+([a-z]+(?:ed|ing|s))\b/i)
+      grammarErrors.push(`[Verb After 'to'] "${infHit[0]}" in "${sent}" -> Use base verb (V1) after "to".`)
+    }
+
+    const lowercaseI = sent.match(/(?:^|\s)i(?=\s|[.,!?']|$)/)
+    if (lowercaseI) {
+      grammarErrors.push(`[Capitalization] "i" in "${sent}" -> Capitalize pronoun "I".`)
+    }
+
+    if (!/[.!?]$/.test(sent) && sent.length > 6) {
+      grammarErrors.push(`[Punctuation] "${sent}" -> Missing end punctuation (. ! ?).`)
+    }
+  }
+
+  if (grammarErrors.length === 0) {
+    grammarErrors.push('No clear A1+ grammar errors detected in the submitted lines.')
+  }
+
+  // --- VOCABULARY CHECKS ---
+  if (wc < 10) {
+    vocabularyErrors.push(`[Limited Range - ${wc} words] "${clean}" -> Very few words used to express ideas.`)
+  }
+
+  const freq = Object.create(null)
+  const stopWords = new Set(['the', 'and', 'a', 'an', 'to', 'in', 'on', 'at', 'of', 'for', 'is', 'was', 'she', 'he', 'it', 'i', 'my', 'her', 'his', 'you', 'your', 'with'])
+  for (const w of words) {
+    const norm = w.toLowerCase().replace(/[^a-z']/g, '')
+    if (!norm || norm.length <= 2 || stopWords.has(norm)) continue
+    freq[norm] = (freq[norm] || 0) + 1
+  }
+  const repeated = Object.entries(freq)
+    .filter(([, count]) => count >= 2)
+    .map(([word, count]) => `"${word}" (${count}x)`)
+  if (repeated.length > 0) {
+    vocabularyErrors.push(`[Repetition] ${repeated.join(', ')} -> Repeated words; vary vocabulary where possible.`)
+  }
+
+  const awkwardPhrases = [
+    { regex: /\bvery much like\b/i, note: 'Prefer "like ... very much" or "really like" in natural English.' },
+    { regex: /\bdo a mistake\b/i, note: 'Use collocation "make a mistake".' },
+    { regex: /\bmore better\b/i, note: 'Use "better" instead of "more better".' },
+    { regex: /\bmore good\b/i, note: 'Use "better" instead of "more good".' },
+    { regex: /\blisten music\b/i, note: 'Include preposition: "listen to music".' },
+    { regex: /\bgo to home\b/i, note: 'Use "go home" without "to".' },
+    { regex: /\bmarried with\b/i, note: 'Use "married to" instead of "married with".' },
+  ]
+  for (const item of awkwardPhrases) {
+    const match = clean.match(item.regex)
+    if (match) {
+      vocabularyErrors.push(`[Word Choice / Collocation] "${match[0]}" -> ${item.note}`)
+    }
+  }
+
+  if (partNum === 1 && !/\b(aunt|niece|nephew|born|university|college|school|studied|job|work|career)\b/i.test(lower)) {
+    vocabularyErrors.push(`[Topic Vocabulary] "${clean}" -> Missing key life-story / study / work vocabulary.`)
+  }
+  if (partNum === 2 && !/\b(neighbourhood|neighborhood|area|live|street|park|cafe|market|weekend|visit|invite)\b/i.test(lower)) {
+    vocabularyErrors.push(`[Topic Vocabulary] "${clean}" -> Missing key neighbourhood / places / weekend invitation vocabulary.`)
+  }
+
+  if (vocabularyErrors.length === 0) {
+    vocabularyErrors.push('No clear A1+ vocabulary or word-choice errors detected in the submitted lines.')
+  }
+
+  return { grammarErrors, vocabularyErrors }
+}
+
+function applyStrictA1PlusCap(text, raw, partNum) {
+  const clean = String(text || '').trim()
+  if (!clean) {
+    return { content: 0, organization: 0, grammar: 0, vocabulary: 0, total: 0 }
+  }
+
+  let c = clampIntegerScore(raw.content)
+  let o = clampIntegerScore(raw.organization)
+  let g = clampIntegerScore(raw.grammar)
+  let v = clampIntegerScore(raw.vocabulary)
+
+  const words = clean.split(/\s+/).filter(Boolean)
+  const wc = words.length
+  const sentences = splitSentences(clean)
+  const lower = clean.toLowerCase()
+
+  let itemsCovered = 0
+  if (partNum === 1) {
+    if (/\b(born|birth|19\d\d|20\d\d|year)\b/i.test(lower)) itemsCovered++
+    if (/\b(study|studied|university|college|school|major|subject)\b/i.test(lower)) itemsCovered++
+    if (/\b(after|finished|graduated|worked|work|job|became|company|hospital|teacher)\b/i.test(lower)) itemsCovered++
+  } else {
+    if (/\b(neighbourhood|neighborhood|area|live|near|next to|street|quiet|busy|peaceful|crowded)\b/i.test(lower)) itemsCovered++
+    const placeHits = lower.match(/\b(park|cafe|café|coffee shop|market|supermarket|mall|library|museum|cinema|restaurant|beach|lake|temple|pagoda|stadium)\b/g) || []
+    if (new Set(placeHits).size >= 2 || /\b(two places|2 places)\b/i.test(lower)) itemsCovered++
+    if (/\b(weekend|invite|come|visit|join|spend|saturday|sunday|town|city)\b/i.test(lower)) itemsCovered++
+  }
+
+  if (wc <= 6 || (sentences.length <= 1 && wc < 10)) {
+    c = Math.min(c, 1)
+    o = Math.min(o, 1)
+    g = Math.min(g, 1)
+    v = Math.min(v, 1)
+  } else if (wc < 12 || sentences.length === 1) {
+    c = Math.min(c, 1)
+    o = Math.min(o, 1)
+    g = Math.min(g, 2)
+    v = Math.min(v, 1)
+  }
+
+  if (itemsCovered === 0 && wc < 15) {
+    c = Math.min(c, 1)
+  } else if (itemsCovered === 1) {
+    c = Math.min(c, 2)
+  } else if (itemsCovered === 2) {
+    c = Math.min(c, 4)
+  }
+
+  if (sentences.length < 2) {
+    o = Math.min(o, 1)
+  } else if (sentences.length === 2 && !/\b(and|but|because|so)\b/i.test(lower)) {
+    o = Math.min(o, 3)
+  }
+
+  return {
+    content: c,
+    organization: o,
+    grammar: g,
+    vocabulary: v,
+    total: (c + o + g + v) / 4,
+  }
+}
+
+function evaluateStrictlyFallback(text, partNum) {
+  const clean = String(text || '').trim()
+  const { grammarErrors, vocabularyErrors } = detectGrammarAndVocabularyErrors(clean, partNum)
+
+  if (!clean) {
+    return {
+      scores: { content: 0, organization: 0, grammar: 0, vocabulary: 0, total: 0 },
+      grammarErrors,
+      vocabularyErrors,
+    }
+  }
+
+  const words = clean.split(/\s+/).filter(Boolean)
+  const wc = words.length
+  const sentences = splitSentences(clean)
+  const lower = clean.toLowerCase()
+
+  let itemsCovered = 0
+  if (partNum === 1) {
+    if (/\b(born|birth|19\d\d|20\d\d|year)\b/i.test(lower)) itemsCovered++
+    if (/\b(study|studied|university|college|school|major|subject)\b/i.test(lower)) itemsCovered++
+    if (/\b(after|finished|graduated|worked|work|job|became|company|hospital|teacher)\b/i.test(lower)) itemsCovered++
+  } else {
+    if (/\b(neighbourhood|neighborhood|area|live|near|next to|street|quiet|busy|peaceful|crowded)\b/i.test(lower)) itemsCovered++
+    const placeHits = lower.match(/\b(park|cafe|café|coffee shop|market|supermarket|mall|library|museum|cinema|restaurant|beach|lake|temple|pagoda|stadium)\b/g) || []
+    if (new Set(placeHits).size >= 2 || /\b(two places|2 places)\b/i.test(lower)) itemsCovered++
+    if (/\b(weekend|invite|come|visit|join|spend|saturday|sunday|town|city)\b/i.test(lower)) itemsCovered++
+  }
+
+  if (wc < 12 || sentences.length <= 1) {
+    const base = wc <= 4 ? 0 : 1
+    const strictShort = applyStrictA1PlusCap(
+      clean,
+      { content: base, organization: base, grammar: base, vocabulary: base },
+      partNum
+    )
+    return { scores: strictShort, grammarErrors, vocabularyErrors }
+  }
+
+  let content = 2
+  if (itemsCovered >= 3 && wc >= 35) content = 5
+  else if (itemsCovered >= 3 && wc >= 20) content = 4
+  else if (itemsCovered >= 2 && wc >= 15) content = 3
+  else if (itemsCovered >= 1) content = 2
+  else content = 1
+
+  const linkers = lower.match(/\b(and|but|because|so|then|after|when|also)\b/g) || []
+  let organization = 2
+  if (sentences.length >= 3 && linkers.length >= 2 && wc >= 25) organization = 5
+  else if (sentences.length >= 2 && linkers.length >= 1 && wc >= 16) organization = 4
+  else if (sentences.length >= 2 && wc >= 12) organization = 3
+  else organization = 1
+
+  const hasAgreementSlip =
+    /\b(he|she|it)\s+(have|go|do|study|work|live|visit|like)\b/i.test(lower) ||
+    /\b(i|we|they)\s+(was|has|goes|does|studies|works|lives)\b/i.test(lower)
+  const hasBasicVerb = /\b(is|are|was|were|am|has|have|had|do|does|did|go|went|study|studied|work|worked|live|lived|visit|visited|like|liked|invite|invited)\b/i.test(lower)
+
+  let grammar = 2
+  if (!hasBasicVerb) grammar = 1
+  else if (!hasAgreementSlip && wc >= 25 && sentences.length >= 2) grammar = 4
+  else if (!hasAgreementSlip && wc >= 15) grammar = 3
+  else grammar = 2
+
+  const uniqueWords = new Set(
+    words.map((w) => w.toLowerCase().replace(/[^a-z0-9']/g, '')).filter(Boolean)
+  )
+  const ratio = uniqueWords.size / Math.max(1, wc)
+  let vocabulary = 2
+  if (wc >= 25 && ratio >= 0.65 && !hasAgreementSlip) vocabulary = 4
+  else if (wc >= 15 && ratio >= 0.55) vocabulary = 3
+  else if (wc >= 12) vocabulary = 2
+  else vocabulary = 1
+
+  const finalScores = applyStrictA1PlusCap(
+    clean,
+    { content, organization, grammar, vocabulary },
+    partNum
+  )
+
+  return { scores: finalScores, grammarErrors, vocabularyErrors }
+}
+
+function escapePdfLiteral(str) {
+  return String(str || '')
+    .replace(/[^\x20-\x7E]/g, '-')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)')
+}
+
+function wrapLinesForPdf(lines, maxLen) {
+  const out = []
+  for (const line of lines) {
+    if (!line) {
+      out.push('')
+      continue
+    }
+    const words = String(line).split(/\s+/)
+    let cur = ''
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w
+      if (next.length <= maxLen) {
+        cur = next
+      } else {
+        if (cur) out.push(cur)
+        cur = w
+      }
+    }
+    if (cur) out.push(cur)
+  }
+  return out
+}
+
+function buildGradingReportPdf(report) {
+  const p1 = report.part1.scores
+  const p2 = report.part2.scores
+  const overall = formatExactDecimal(report.overallTotal)
+  const studentLabel = report.studentName ? report.studentName : 'Student'
+
+  const p1Grammar = report.part1.grammarErrors?.length > 0
+    ? report.part1.grammarErrors
+    : detectGrammarAndVocabularyErrors(report.part1Text, 1).grammarErrors
+  const p1Vocab = report.part1.vocabularyErrors?.length > 0
+    ? report.part1.vocabularyErrors
+    : detectGrammarAndVocabularyErrors(report.part1Text, 1).vocabularyErrors
+
+  const p2Grammar = report.part2.grammarErrors?.length > 0
+    ? report.part2.grammarErrors
+    : detectGrammarAndVocabularyErrors(report.part2Text, 2).grammarErrors
+  const p2Vocab = report.part2.vocabularyErrors?.length > 0
+    ? report.part2.vocabularyErrors
+    : detectGrammarAndVocabularyErrors(report.part2Text, 2).vocabularyErrors
+
+  const rawLines = [
+    '========================================================================',
+    '         WRITING TEST 01 - GRAMMAR & VOCABULARY ERROR REPORT',
+    '========================================================================',
+    `  Student: ${studentLabel}`,
+    `  Overall Score: ${overall} / 10`,
+    '------------------------------------------------------------------------',
+    '',
+    '  [ PART 1 ]  SCORE TABLE',
+    '  +-------------+--------------+-----------+------------+----------+',
+    '  | Content     | Organization | Grammar   | Vocabulary | Total    |',
+    '  +-------------+--------------+-----------+------------+----------+',
+    `  | ${String(p1.content + '/5').padEnd(11)} | ${String(p1.organization + '/5').padEnd(12)} | ${String(p1.grammar + '/5').padEnd(9)} | ${String(p1.vocabulary + '/5').padEnd(10)} | ${String(formatExactDecimal(p1.total) + '/5').padEnd(8)} |`,
+    '  +-------------+--------------+-----------+------------+----------+',
+    '  Part 1 - Grammar Errors:',
+    ...p1Grammar.map((err) => `    * ${err}`),
+    '  Part 1 - Vocabulary Errors:',
+    ...p1Vocab.map((err) => `    * ${err}`),
+    '',
+    '------------------------------------------------------------------------',
+    '',
+    '  [ PART 2 ]  SCORE TABLE',
+    '  +-------------+--------------+-----------+------------+----------+',
+    '  | Content     | Organization | Grammar   | Vocabulary | Total    |',
+    '  +-------------+--------------+-----------+------------+----------+',
+    `  | ${String(p2.content + '/5').padEnd(11)} | ${String(p2.organization + '/5').padEnd(12)} | ${String(p2.grammar + '/5').padEnd(9)} | ${String(p2.vocabulary + '/5').padEnd(10)} | ${String(formatExactDecimal(p2.total) + '/5').padEnd(8)} |`,
+    '  +-------------+--------------+-----------+------------+----------+',
+    '  Part 2 - Grammar Errors:',
+    ...p2Grammar.map((err) => `    * ${err}`),
+    '  Part 2 - Vocabulary Errors:',
+    ...p2Vocab.map((err) => `    * ${err}`),
+    '',
+    '========================================================================',
+  ]
+
+  const wrapped = wrapLinesForPdf(rawLines, 78)
+  const linesPerPage = 48
+  const pagesLines = []
+  for (let i = 0; i < wrapped.length; i += linesPerPage) {
+    pagesLines.push(wrapped.slice(i, i + linesPerPage))
+  }
+  if (pagesLines.length === 0) pagesLines.push(['WRITING TEST 01 REPORT'])
+
+  const encoder = new TextEncoder()
+  const objects = []
+  const pageIds = []
+  let nextObjId = 4
+  const pageSpecs = []
+
+  pagesLines.forEach((pLines, pageIdx) => {
+    const contentId = nextObjId++
+    const pageId = nextObjId++
+    pageIds.push(pageId)
+
+    const streamOps = [
+      '0.85 0.02 0.05 rg',
+      '40 792 532 24 re',
+      'f',
+      '1 1 1 rg',
+      'BT',
+      '/F2 10 Tf',
+      '48 800 Td',
+      '(WRITING TEST 01 - GRADING & ERROR REPORT) Tj',
+      'ET',
+      '0.1 0.1 0.12 rg',
+      'BT',
+      '/F1 9.2 Tf',
+      '13.5 TL',
+      '42 770 Td',
+    ]
+
+    pLines.forEach((line, idx) => {
+      if (idx > 0) streamOps.push('T*')
+      streamOps.push(`(${escapePdfLiteral(line)}) Tj`)
+    })
+
+    streamOps.push(
+      'ET',
+      '0.45 0.45 0.48 rg',
+      'BT',
+      '/F1 8.5 Tf',
+      `42 36 Td (Page ${pageIdx + 1} of ${pagesLines.length}  |  A1+ Assessment Report) Tj`,
+      'ET'
+    )
+
+    const streamText = streamOps.join('\n')
+    const byteLen = encoder.encode(streamText).length
+
+    pageSpecs.push({ pageId, contentId, streamText, byteLen })
+  })
+
+  objects.push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n')
+  objects.push(`2 0 obj\n<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>\nendobj\n`)
+  objects.push('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n')
+  objects.push(`${nextObjId} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n`)
+  const boldFontId = nextObjId++
+
+  for (const spec of pageSpecs) {
+    objects.push(
+      `${spec.contentId} 0 obj\n<< /Length ${spec.byteLen} >>\nstream\n${spec.streamText}\nendstream\nendobj\n`
+    )
+    objects.push(
+      `${spec.pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R /F2 ${boldFontId} 0 R >> >> /Contents ${spec.contentId} 0 R >>\nendobj\n`
+    )
+  }
+
+  let pdfStr = '%PDF-1.4\n'
+  const offsets = [0]
+  for (const obj of objects) {
+    offsets.push(encoder.encode(pdfStr).length)
+    pdfStr += obj
+  }
+
+  const xrefStart = encoder.encode(pdfStr).length
+  pdfStr += `xref\n0 ${objects.length + 1}\n`
+  pdfStr += '0000000000 65535 f \n'
+  for (let i = 1; i <= objects.length; i++) {
+    pdfStr += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`
+  }
+  pdfStr += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`
+
+  return encoder.encode(pdfStr)
+}
+
+export default function WritingView({ onNavigateHome, isMobileMode = false }) {
+  const [studentName, setStudentName] = useState('')
+  const [part1Text, setPart1Text] = useState('')
+  const [part2Text, setPart2Text] = useState('')
+  const [statusMessage, setStatusMessage] = useState('')
+  const [assessmentReport, setAssessmentReport] = useState(null)
+
+  // Restore saved draft on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed.studentName) setStudentName(parsed.studentName)
+        if (parsed.part1Text) setPart1Text(parsed.part1Text)
+        if (parsed.part2Text) setPart2Text(parsed.part2Text)
+      }
+    } catch (_) {}
+  }, [])
+
+  // Persist draft automatically
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ studentName, part1Text, part2Text })
+      )
+    } catch (_) {}
+  }, [studentName, part1Text, part2Text])
+
+  const w1 = countWords(part1Text)
+  const w2 = countWords(part2Text)
+
+  const handleSubmitWriting = () => {
+    setStatusMessage('')
+    const p1Result = evaluateStrictlyFallback(part1Text, 1)
+    const p2Result = evaluateStrictlyFallback(part2Text, 2)
+    const overallTotal = p1Result.scores.total + p2Result.scores.total
+
+    setAssessmentReport({
+      studentName: studentName.trim(),
+      part1Text,
+      part2Text,
+      part1: p1Result,
+      part2: p2Result,
+      overallTotal,
+    })
+  }
+
+  const handleReset = () => {
+    setPart1Text('')
+    setPart2Text('')
+    setAssessmentReport(null)
+    setStatusMessage('')
+  }
+
+  const handleDownloadPdf = () => {
+    if (!assessmentReport) return
+    try {
+      const pdfBytes = buildGradingReportPdf(assessmentReport)
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'WRITING-TEST-01-Report.pdf'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1500)
+    } catch (_err) {
+      setStatusMessage('Unable to generate PDF report.')
+    }
+  }
+
+  return (
+    <div className={isMobileMode ? 'w-full px-3 py-4 space-y-5 pb-24' : 'max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-20'}>
+      {/* Header Banner */}
+      <div className="rounded-2xl border border-[#FFCCCC] bg-[#FFF5F5] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-xl bg-[#FF0000] text-white flex items-center justify-center shadow-sm shrink-0">
+            <PenLine className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#FF0000]">
+              English Writing Practice - WRITING TEST 01
+            </h1>
+            <p className="text-xs sm:text-sm text-[#E60000] font-semibold">
+              Luyện viết chuẩn A1+ • Chấm điểm 4 tiêu chí & Xuất báo cáo PDF
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {(part1Text || part2Text || assessmentReport) && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#FFCCCC] bg-white hover:bg-[#FFE6E6] text-[#DC2626] text-xs font-bold transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Làm lại</span>
+            </button>
+          )}
+          {onNavigateHome && (
+            <button
+              type="button"
+              onClick={onNavigateHome}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Trang chủ</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Student name input */}
+      <section className="rounded-2xl border border-[#FFCCCC] bg-white p-5 shadow-sm sm:p-6">
+        <label htmlFor="studentNameInput" className="block text-sm font-bold text-[#E60000]">
+          Student's name
+        </label>
+        <input
+          type="text"
+          id="studentNameInput"
+          value={studentName}
+          onChange={(e) => setStudentName(e.target.value)}
+          placeholder="Enter student's name"
+          className="mt-2 w-full rounded-xl border border-[#FFCCCC] bg-[#FFF5F5]/50 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:border-[#FF0000] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF0000]/20 text-sm sm:text-base"
+        />
+      </section>
+
+      {/* PART 1 */}
+      <section className="rounded-2xl border border-[#FFCCCC] bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center justify-between border-b border-[#FFCCCC] pb-3">
+          <h2 className="text-lg font-extrabold text-[#FF0000]">PART 1</h2>
+          <span className="rounded-full border border-[#FFCCCC] bg-[#FFF5F5] px-3 py-1 text-xs font-bold text-[#E60000]">
+            5 points
+          </span>
+        </div>
+
+        <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-slate-900 sm:text-base">
+          <p className="font-semibold">Write a life story about your aunt in 50–60 words.</p>
+          <p>Include the following information:</p>
+          <p>1. When and where she was born.</p>
+          <p>2. Where and what she studied.</p>
+          <p>3. What she did after finishing her studies.</p>
+        </div>
+
+        <div className="mt-4">
+          <textarea
+            id="part1Input"
+            rows={6}
+            value={part1Text}
+            onChange={(e) => setPart1Text(e.target.value)}
+            placeholder="Write your response for Part 1..."
+            className="w-full rounded-xl border border-[#FFCCCC] bg-[#FFF5F5]/50 p-3.5 leading-relaxed text-slate-900 placeholder-slate-400 transition focus:border-[#FF0000] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF0000]/20 text-sm sm:text-base"
+          />
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-end">
+          <span className="text-xs font-bold text-[#E60000] sm:text-sm">
+            {w1} {w1 === 1 ? 'word' : 'words'}
+          </span>
+        </div>
+      </section>
+
+      {/* PART 2 */}
+      <section className="rounded-2xl border border-[#FFCCCC] bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center justify-between border-b border-[#FFCCCC] pb-3">
+          <h2 className="text-lg font-extrabold text-[#FF0000]">PART 2</h2>
+          <span className="rounded-full border border-[#FFCCCC] bg-[#FFF5F5] px-3 py-1 text-xs font-bold text-[#E60000]">
+            5 points
+          </span>
+        </div>
+
+        <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-slate-900 sm:text-base">
+          <p className="font-semibold">Write an email to your friend, HahaHihi, about the area where you live.</p>
+          <p>In your email:</p>
+          <p>- Describe your neighbourhood and its location.</p>
+          <p>- Tell her about two places you often visit there.</p>
+          <p>- Invite her to spend the weekend in your town or city.</p>
+        </div>
+
+        <div className="mt-4">
+          <textarea
+            id="part2Input"
+            rows={6}
+            value={part2Text}
+            onChange={(e) => setPart2Text(e.target.value)}
+            placeholder="Write your response for Part 2..."
+            className="w-full rounded-xl border border-[#FFCCCC] bg-[#FFF5F5]/50 p-3.5 leading-relaxed text-slate-900 placeholder-slate-400 transition focus:border-[#FF0000] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF0000]/20 text-sm sm:text-base"
+          />
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-end">
+          <span className="text-xs font-bold text-[#E60000] sm:text-sm">
+            {w2} {w2 === 1 ? 'word' : 'words'}
+          </span>
+        </div>
+      </section>
+
+      {/* Submit button */}
+      <div className="flex flex-col items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onClick={handleSubmitWriting}
+          className="min-h-[48px] w-full sm:w-auto rounded-2xl bg-[#FF0000] hover:bg-[#E60000] px-8 py-3.5 font-extrabold text-white shadow-md transition active:scale-[0.99] focus:outline-none focus:ring-4 focus:ring-[#FF0000]/30 cursor-pointer flex items-center justify-center gap-2"
+        >
+          <CheckCircle2 className="w-5 h-5" />
+          <span>Submit your writing</span>
+        </button>
+        {statusMessage && (
+          <div role="status" aria-live="polite" className="text-center text-xs font-semibold text-[#DC2626] sm:text-sm">
+            {statusMessage}
+          </div>
+        )}
+      </div>
+
+      {/* Results section */}
+      {assessmentReport && (
+        <section className="rounded-2xl border-2 border-[#FF0000] bg-[#FFF5F5] p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FFCCCC] pb-3">
+            <h2 className="text-lg font-extrabold text-[#E60000]">RESULTS</h2>
+            {assessmentReport.studentName && (
+              <div className="text-xs font-bold text-[#E60000] sm:text-sm">
+                Student: {assessmentReport.studentName}
+              </div>
+            )}
+          </div>
+
+          {/* Part 1 Horizontal Table */}
+          <div className="mt-5">
+            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#E60000]">Part 1</div>
+            <div className="overflow-x-auto rounded-xl border border-[#FFCCCC] bg-white">
+              <table className="w-full border-collapse table-fixed min-w-[320px] text-xs sm:text-sm">
+                <thead>
+                  <tr className="bg-[#FF0000] text-white">
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Content</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Organization</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Grammar</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Vocabulary</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part1.scores.content}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part1.scores.organization}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part1.scores.grammar}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part1.scores.vocabulary}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-extrabold text-[#FF0000]">{formatExactDecimal(assessmentReport.part1.scores.total)}/5</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Part 2 Horizontal Table */}
+          <div className="mt-5">
+            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#E60000]">Part 2</div>
+            <div className="overflow-x-auto rounded-xl border border-[#FFCCCC] bg-white">
+              <table className="w-full border-collapse table-fixed min-w-[320px] text-xs sm:text-sm">
+                <thead>
+                  <tr className="bg-[#FF0000] text-white">
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Content</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Organization</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Grammar</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Vocabulary</th>
+                    <th scope="col" className="border border-[#FFCCCC] py-2.5 px-1 text-center">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part2.scores.content}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part2.scores.organization}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part2.scores.grammar}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-semibold">{assessmentReport.part2.scores.vocabulary}/5</td>
+                    <td className="border border-[#FFCCCC] py-2.5 px-1 text-center font-extrabold text-[#FF0000]">{formatExactDecimal(assessmentReport.part2.scores.total)}/5</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Combined score out of 10 */}
+          <div className="mt-6 flex items-center justify-between rounded-xl border border-[#FF0000] bg-white px-4 py-3.5">
+            <span className="text-sm font-bold text-[#E60000] sm:text-base">Combined Total</span>
+            <span className="text-lg font-extrabold text-[#FF0000] sm:text-xl">
+              {formatExactDecimal(assessmentReport.overallTotal)} / 10
+            </span>
+          </div>
+
+          {/* Download PDF Report */}
+          <div className="mt-5 flex justify-end">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="min-h-[44px] w-full sm:w-auto rounded-xl bg-[#DC2626] hover:bg-[#E60000] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-[#FF0000] cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <FileDown className="w-4 h-4" />
+              <span>Download PDF Report</span>
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

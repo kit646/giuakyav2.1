@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react'
-import { BookOpen, Headphones, Award, Clock, ArrowRight, Play, CheckCircle2, RotateCcw, Sparkles, Flame, Check, Globe, Monitor, GraduationCap } from 'lucide-react'
+import { BookOpen, Headphones, Award, Clock, ArrowRight, Play, CheckCircle2, RotateCcw, Sparkles, Flame, Check, Globe, Monitor, GraduationCap, PenLine } from 'lucide-react'
 import {
   useGSAP,
   animateEntrance,
@@ -14,6 +14,7 @@ export default function Dashboard({
   savedCounts = {},
   stats = {},
   onStartTest,
+  onStartWriting,
   onResetTest,
   isMobileMode = false,
   onToggleViewMode
@@ -159,11 +160,12 @@ export default function Dashboard({
             {filter === 'online' ? `Bộ Đề Luyện Thêm (Online Practice - ${onlineTests.length} Đề)` : 
              filter === 'official' ? 'Bộ Đề Chính Thức (Ready for A2 Key & Mẫu)' :
              filter === 'ck' ? `Bộ Đề Tiếng Anh Cuối Kỳ (Tiếng Anh CK - ${finalCKTests.length} Đề)` :
+             filter === 'writing' ? 'Luyện Viết Tiếng Anh (Writing Practice)' :
              filter === 'doc' ? `Bộ Đề Từ Link Doc (${docTests.length} Đề • Đánh dấu tỷ lệ ra thi cao)` :
              'Danh Sách Đề Thi Cambridge A2 Key'}
           </h2>
           <p className="text-sm text-slate-600 mt-0.5 font-medium">
-            Đang hiển thị {displayItems.length} đề thi phù hợp với bộ lọc
+            Đang hiển thị {displayItems.length + (onStartWriting && (filter === 'all' || filter === 'writing' || filter === 'ck') ? 1 : 0)} đề thi phù hợp với bộ lọc
           </p>
         </div>
 
@@ -269,11 +271,62 @@ export default function Dashboard({
           >
             Reading
           </button>
+
+          {onStartWriting && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === 'writing'}
+              onClick={() => setFilter('writing')}
+              className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-rose-500 ${
+                filter === 'writing'
+                  ? 'bg-rose-600 text-white shadow-sm'
+                  : 'text-rose-700 bg-rose-50 hover:bg-rose-100'
+              }`}
+            >
+              <PenLine className="w-3.5 h-3.5" />
+              <span>Writing (1)</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Grid of Test Cards */}
       <div className={isMobileMode ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'}>
+        {onStartWriting && (filter === 'all' || filter === 'writing' || filter === 'ck') && (
+          <div className="gsap-test-card rounded-2xl border border-rose-300 ring-2 ring-rose-500/15 hover:border-rose-400 bg-white p-6 shadow-card hover:shadow-card-hover transition-[box-shadow,border-color] duration-200 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200/80">
+                  Writing • Test 01
+                </span>
+                <span className="text-xs text-slate-500 font-semibold">A1+ Practice</span>
+              </div>
+              <h3 className="text-lg font-bold mb-2 leading-snug text-slate-900">
+                English Writing Practice - WRITING TEST 01
+              </h3>
+              <div className="space-y-2 mb-6">
+                <div className="flex items-center justify-between text-xs text-slate-700 bg-rose-50/70 p-2.5 rounded-xl border border-rose-100">
+                  <div className="flex items-center gap-2">
+                    <PenLine className="w-4 h-4 text-rose-600" />
+                    <span className="font-semibold">Part 1 (50–60 words) & Part 2 (Email)</span>
+                  </div>
+                  <span className="font-bold text-rose-700">10 điểm</span>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={onStartWriting}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500 shadow-sm"
+              >
+                <PenLine className="w-4 h-4" />
+                <span>Làm bài Writing Test 01</span>
+              </button>
+            </div>
+          </div>
+        )}
         {displayItems.map((item) => {
           const testId = item.test_id
           const hasReading = !!(item.papers?.reading_and_writing || item.papers?.reading)

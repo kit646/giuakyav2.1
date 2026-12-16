@@ -7,6 +7,7 @@ import { loadMasterData, loadTestDetail, gradePaper } from './services/dataServi
 
 const ReadingView = lazy(() => import('./components/ReadingView'))
 const ListeningView = lazy(() => import('./components/ListeningView'))
+const WritingView = lazy(() => import('./components/WritingView'))
 const ResultView = lazy(() => import('./components/ResultView'))
 const GitHubSyncModal = lazy(() => import('./components/GitHubSyncModal'))
 import {
@@ -316,6 +317,16 @@ export default function App() {
     }
   }
 
+  // Open Writing Practice view
+  const handleStartWriting = () => {
+    setActiveTest({ title: 'English Writing Practice - WRITING TEST 01' })
+    setActivePaperKey('writing')
+    setExamMode('study')
+    setReviewMode(false)
+    setCurrentView('writing')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   // Switch between papers of the active test (e.g. Reading <-> Listening)
   const handleSwitchPaper = (newPaperKey) => {
     if (!activeTest || !newPaperKey || newPaperKey === activePaperKey) return
@@ -543,7 +554,7 @@ export default function App() {
         stats={stats}
         activeTest={activeTest}
         activeTestTitle={activeTest?.title}
-        activePaperName={activePaperKey === 'listening' ? 'Listening' : 'Reading & Writing'}
+        activePaperName={activePaperKey === 'listening' ? 'Listening' : activePaperKey === 'writing' ? 'Writing Test 01' : 'Reading & Writing'}
         activePaperKey={activePaperKey}
         examMode={examMode}
         isMobileMode={isMobileMode}
@@ -569,6 +580,7 @@ export default function App() {
             savedCounts={savedCounts}
             stats={stats}
             onStartTest={handleStartTest}
+            onStartWriting={handleStartWriting}
             onResetTest={handleRequestResetDashboardTest}
             isMobileMode={isMobileMode}
             onToggleViewMode={handleToggleViewMode}
@@ -626,6 +638,15 @@ export default function App() {
               onRetakeTest={handleRetakeTest}
               onResetPaper={handleRequestResetActivePaper}
               resetVersion={paperResetVersion}
+            />
+          </Suspense>
+        )}
+
+        {currentView === 'writing' && (
+          <Suspense fallback={<ViewSkeleton isMobileMode={isMobileMode} currentView="reading" />}>
+            <WritingView
+              onNavigateHome={handleNavigateHome}
+              isMobileMode={isMobileMode}
             />
           </Suspense>
         )}
