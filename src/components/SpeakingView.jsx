@@ -1018,6 +1018,14 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
 
       // Keep prior recognized words across SpeechRecognition restarts within the same question
       let baseFinalStr = finalTranscriptRef.current ? `${finalTranscriptRef.current} ` : ''
+      let fatalSpeechError = false
+
+      rec.onspeechstart = () => {
+        if (activeStepTokenRef.current !== stepToken || phaseRef.current !== 'RECORDING') return
+        if (mountedRef.current && !liveTranscriptRef.current) {
+          setLiveTranscriptUI('Recognizing English speech...')
+        }
+      }
 
       rec.onresult = (event) => {
         if (activeStepTokenRef.current !== stepToken || phaseRef.current !== 'RECORDING') return
@@ -1039,9 +1047,29 @@ export default function SpeakingView({ onNavigateHome, isMobileMode = false }) {
         }
       }
 
-      rec.onerror = () => {}
+      rec.onerror = (event) => {
+        if (activeStepTokenRef.current !== stepToken || phaseRef.current !== 'RECORDING') return
+        const err = event?.error || 'unknown'
+        if (err === 'no-speech' || err === 'aborted') return
+        if (err === 'network' || err === 'service-not-allowed') {
+          fatalSpeechError = true
+          if (mountedRef.current && !liveTranscriptRef.current) {
+            setLiveTranscriptUI(
+              'Phụ đề trực tiếp bị trình duyệt/mạng chặn (thường gặp trên Brave). Hãy dùng Chrome hoặc Edge để hiện chữ — file ghi âm của bạn vẫn đang lưu bình thường.'
+            )
+          }
+        } else if (err === 'not-allowed') {
+          fatalSpeechError = true
+          if (mountedRef.current) {
+            setLiveTranscriptUI('Microphone permission blocked for live subtitles.')
+          }
+        } else if (err === 'audio-capture' && mountedRef.current && !liveTranscriptRef.current) {
+          setLiveTranscriptUI('Audio capture busy — retrying subtitles...')
+        }
+      }
 
       rec.onend = () => {
+        if (fatalSpeechError) return
         if (activeStepTokenRef.current === stepToken && phaseRef.current === 'RECORDING') {
           baseFinalStr = finalTranscriptRef.current ? `${finalTranscriptRef.current} ` : ''
           try {
