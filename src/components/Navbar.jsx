@@ -18,7 +18,7 @@ export default function Navbar({
   onOpenSyncModal,
   syncState
 }) {
-  const isTakingTest = currentView === 'reading' || currentView === 'listening' || currentView === 'writing'
+  const isTakingTest = currentView === 'reading' || currentView === 'listening' || currentView === 'writing' || currentView === 'speaking'
   const hasBothPapers = Boolean(activeTest && (activeTest.papers?.reading_and_writing || activeTest.papers?.reading) && activeTest.papers?.listening)
   const otherPaperKey = activePaperKey === 'listening'
     ? (activeTest?.papers?.reading ? 'reading' : 'reading_and_writing')

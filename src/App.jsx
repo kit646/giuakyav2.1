@@ -8,6 +8,7 @@ import { loadMasterData, loadTestDetail, gradePaper } from './services/dataServi
 const ReadingView = lazy(() => import('./components/ReadingView'))
 const ListeningView = lazy(() => import('./components/ListeningView'))
 const WritingView = lazy(() => import('./components/WritingView'))
+const SpeakingView = lazy(() => import('./components/SpeakingView'))
 const ResultView = lazy(() => import('./components/ResultView'))
 const GitHubSyncModal = lazy(() => import('./components/GitHubSyncModal'))
 import {
@@ -327,6 +328,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  // Open Speaking Practice view
+  const handleStartSpeaking = () => {
+    setActiveTest({ title: 'A2.1 SPEAKING TEST (Tiếng Anh 1)' })
+    setActivePaperKey('speaking')
+    setExamMode('study')
+    setReviewMode(false)
+    setCurrentView('speaking')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   // Switch between papers of the active test (e.g. Reading <-> Listening)
   const handleSwitchPaper = (newPaperKey) => {
     if (!activeTest || !newPaperKey || newPaperKey === activePaperKey) return
@@ -554,7 +565,7 @@ export default function App() {
         stats={stats}
         activeTest={activeTest}
         activeTestTitle={activeTest?.title}
-        activePaperName={activePaperKey === 'listening' ? 'Listening' : activePaperKey === 'writing' ? 'Writing Test 01' : 'Reading & Writing'}
+        activePaperName={activePaperKey === 'listening' ? 'Listening' : activePaperKey === 'writing' ? 'Writing Test 01' : activePaperKey === 'speaking' ? 'Speaking (25 Tests)' : 'Reading & Writing'}
         activePaperKey={activePaperKey}
         examMode={examMode}
         isMobileMode={isMobileMode}
@@ -581,6 +592,7 @@ export default function App() {
             stats={stats}
             onStartTest={handleStartTest}
             onStartWriting={handleStartWriting}
+            onStartSpeaking={handleStartSpeaking}
             onResetTest={handleRequestResetDashboardTest}
             isMobileMode={isMobileMode}
             onToggleViewMode={handleToggleViewMode}
@@ -645,6 +657,15 @@ export default function App() {
         {currentView === 'writing' && (
           <Suspense fallback={<ViewSkeleton isMobileMode={isMobileMode} currentView="reading" />}>
             <WritingView
+              onNavigateHome={handleNavigateHome}
+              isMobileMode={isMobileMode}
+            />
+          </Suspense>
+        )}
+
+        {currentView === 'speaking' && (
+          <Suspense fallback={<ViewSkeleton isMobileMode={isMobileMode} currentView="listening" />}>
+            <SpeakingView
               onNavigateHome={handleNavigateHome}
               isMobileMode={isMobileMode}
             />
