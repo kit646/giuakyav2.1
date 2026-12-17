@@ -1,7 +1,130 @@
 import React, { useState, useEffect } from 'react'
-import { PenLine, FileDown, CheckCircle2, ArrowLeft, RotateCcw } from 'lucide-react'
+import { PenLine, FileDown, CheckCircle2, ArrowLeft, RotateCcw, Shuffle, BookOpen } from 'lucide-react'
 
 const STORAGE_KEY = 'a2_writing_test_01_draft'
+
+const FAMILY_PARAGRAPH_TOPICS = [
+  {
+    name: '1. Your father (Công việc & tính cách)',
+    q: 'Write a short paragraph about your father in 50-60 words.',
+    info: [
+      'What his job is and where he works.',
+      'What he looks like and what his personality is like.',
+      'What you and he often do together at weekends.',
+    ],
+    sample:
+      'My father is forty-eight years old and works as a civil engineer at a construction company. He is tall with short black hair and a warm smile. Although he is very busy, he is patient and always cares for our family. At weekends, we often play badminton and talk over coffee together.',
+    vocab: 'works as a/an + [nghề nghiệp] | a warm smile (nụ cười ấm áp) | cares for our family (chăm lo cho gia đình)',
+  },
+  {
+    name: '2. Your mother (Thói quen & sở thích)',
+    q: "Write about your mother's daily routine and hobbies in 50-60 words.",
+    info: [
+      'What time she gets up and what she does in the morning.',
+      'What her favourite hobby is in her free time.',
+      'Why she is the most important person to you.',
+    ],
+    sample:
+      'My mother usually gets up at five thirty every morning to prepare a healthy breakfast for our family before going to work. In her free time, she loves planting colourful flowers and cooking traditional dishes. She is the most important person to me because she always encourages and supports me through every difficulty.',
+    vocab: 'prepare a healthy breakfast (chuẩn bị bữa sáng lành mạnh) | planting flowers (trồng hoa) | supports me (ủng hộ tôi)',
+  },
+  {
+    name: '3. Your older brother (Học tập & ước mơ)',
+    q: 'Write about your older brother in 50-60 words.',
+    info: [
+      'Where he is studying or working now.',
+      'What sport or activity he is good at.',
+      'What his plan for the future is.',
+    ],
+    sample:
+      'My older brother, Hung, is twenty-three years old and works as an accountant in Ho Chi Minh City. He is very active and is especially good at playing football and swimming. Whenever he comes home, he often buys gifts for me. Next year, he plans to save money to open his own small shop.',
+    vocab: 'is especially good at + V-ing (đặc biệt giỏi về) | save money (tiết kiệm tiền) | open his own shop (mở cửa hàng riêng)',
+  },
+  {
+    name: '4. Your younger sister (Ngoại hình & việc học)',
+    q: 'Write a paragraph describing your younger sister in 50-60 words.',
+    info: [
+      'How old she is and which school she goes to.',
+      'What subjects she likes best at school.',
+      'How you usually help her at home.',
+    ],
+    sample:
+      'My younger sister, Mai, is twelve years old and studies at a secondary school near our house. She has long hair, big bright eyes, and a cheerful personality. At school, her favourite subjects are English and Art because she loves drawing. Every evening, I usually help her check her English homework after dinner.',
+    vocab: 'cheerful personality (tính cách vui vẻ) | favourite subjects (môn học yêu thích) | check her homework (kiểm tra bài tập về nhà)',
+  },
+  {
+    name: '5. Your grandmother (Cuộc sống khi nghỉ hưu)',
+    q: "Write about your grandmother's life now in 50-60 words.",
+    info: [
+      'Where she lives and who she lives with.',
+      'What she enjoys doing every day.',
+      'What special memory you have with her.',
+    ],
+    sample:
+      'My grandmother is seventy-two years old and lives with my parents in our hometown. Although she is retired, she stays active by watering her vegetable garden and listening to the radio every morning. My favourite memory with her is listening to folk stories on summer nights. I always love visiting her during holidays.',
+    vocab: 'stays active (giữ sự năng động) | vegetable garden (vườn rau) | folk stories (chuyện cổ tích / dân gian)',
+  },
+  {
+    name: '6. Your grandfather (Kinh nghiệm & lời khuyên)',
+    q: 'Write about your grandfather and what you learn from him in 50-60 words.',
+    info: [
+      'What his job was in the past.',
+      'What he likes doing in his free time today.',
+      'What useful advice he often gives you.',
+    ],
+    sample:
+      'My grandfather used to be a history teacher at a local high school for thirty-five years. Today, he enjoys reading newspapers, drinking green tea, and playing chess with his neighbours. He often advises me to stay honest, read more books, and never give up when facing difficult problems in life.',
+    vocab: 'used to be (đã từng là) | playing chess (chơi cờ) | never give up (không bao giờ bỏ cuộc)',
+  },
+  {
+    name: '7. Your uncle (Chuyến đi & kỷ niệm)',
+    q: 'Write about your uncle and a memorable time with him in 50-60 words.',
+    info: [
+      'Where he lives and how often you see him.',
+      'What kind of person he is.',
+      'What memorable trip or activity you did together.',
+    ],
+    sample:
+      'My uncle lives in Da Nang, so I usually meet him twice a year during summer and Tet holidays. He is humorous, generous, and always tells interesting jokes. Last summer, he took me on a memorable camping trip by the beach where we grilled seafood and watched the sunrise together.',
+    vocab: 'twice a year (hai lần một năm) | humorous and generous (hài hước và hào phóng) | watched the sunrise (ngắm bình minh)',
+  },
+  {
+    name: '8. Your cousin (Tình bạn trong gia đình)',
+    q: 'Write about a cousin you are close to in 50-60 words.',
+    info: [
+      'How old he/she is and what he/she is doing now.',
+      'What common interests you both share.',
+      'Why you enjoy spending time with him/her.',
+    ],
+    sample:
+      'My cousin, Minh, is nineteen years old and is currently studying Information Technology at university. We are very close because we share the same passion for volleyball and video games. Whenever we meet, we can talk for hours without feeling bored. I enjoy spending time with him because he always understands me.',
+    vocab: 'share the same passion for (có chung niềm đam mê với) | without feeling bored (mà không thấy chán) | understands me (hiểu tôi)',
+  },
+  {
+    name: '9. Your whole family (Bữa cơm & hoạt động cuối tuần)',
+    q: 'Write about how your family spends weekends together in 50-60 words.',
+    info: [
+      'How many people there are in your family.',
+      'What everyone does together on Sunday evenings.',
+      'Why family time is meaningful to you.',
+    ],
+    sample:
+      'There are four people in my family: my parents, my younger sister, and me. Every Sunday evening, we cook a big dinner together, share stories about our week, and watch a funny movie in the living room. Family time is deeply meaningful to me because it helps us relax and stay closely connected.',
+    vocab: 'share stories about our week (chia sẻ chuyện trong tuần) | deeply meaningful (vô cùng ý nghĩa) | stay closely connected (gắn kết chặt chẽ)',
+  },
+  {
+    name: '10. A relative living far away (Người thân ở xa)',
+    q: 'Write about a relative who lives far from your home in 50-60 words.',
+    info: [
+      'Who this relative is and where he/she lives.',
+      'How your family keeps in touch with him/her.',
+      'When you hope to visit him/her next.',
+    ],
+    sample:
+      'My aunt, Lan, moved to Australia five years ago and now works at a bakery in Melbourne. Although she lives far away, my family keeps in touch with her through video calls every weekend. She often sends us photos of her life there. I hope to save enough money to visit her next summer.',
+    vocab: 'keeps in touch with (giữ liên lạc với) | through video calls (qua các cuộc gọi video) | save enough money (tiết kiệm đủ tiền)',
+  },
+]
 
 function countWords(text) {
   const trimmed = String(text || '').trim()
@@ -472,11 +595,16 @@ function buildGradingReportPdf(report) {
 }
 
 export default function WritingView({ onNavigateHome, isMobileMode = false }) {
+  const [activeTab, setActiveTab] = useState('test01') // 'test01' | 'family'
   const [studentName, setStudentName] = useState('')
   const [part1Text, setPart1Text] = useState('')
   const [part2Text, setPart2Text] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
   const [assessmentReport, setAssessmentReport] = useState(null)
+
+  const [familyTopicIdx, setFamilyTopicIdx] = useState(0)
+  const [familyText, setFamilyText] = useState('')
+  const [showFamilySample, setShowFamilySample] = useState(false)
 
   // Restore saved draft on mount
   useEffect(() => {
@@ -587,6 +715,149 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
         </div>
       </div>
 
+      {/* Mode Tabs */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100 rounded-2xl border border-slate-200 w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('test01')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            activeTab === 'test01'
+              ? 'bg-[#FF0000] text-white shadow-sm'
+              : 'text-slate-700 hover:bg-white'
+          }`}
+        >
+          Writing Test 01 (Part 1 &amp; Part 2)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('family')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            activeTab === 'family'
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'text-slate-700 hover:bg-white'
+          }`}
+        >
+          Luyện Đoạn Văn: Family Members (10 đề)
+        </button>
+      </div>
+
+      {activeTab === 'family' && (() => {
+        const topic = FAMILY_PARAGRAPH_TOPICS[familyTopicIdx] || FAMILY_PARAGRAPH_TOPICS[0]
+        const famWords = countWords(familyText)
+        const isInRange = famWords >= 50 && famWords <= 60
+        return (
+          <section className="rounded-2xl border border-emerald-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="flex items-center justify-between border-b border-emerald-100 pb-3">
+              <h2 className="text-lg font-extrabold text-emerald-700">PART 1 • FAMILY MEMBERS (50–60 WORDS)</h2>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                5 points
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <label htmlFor="familyTopicSelect" className="text-xs sm:text-sm font-bold text-slate-700">
+                Chọn đề gia đình:
+              </label>
+              <select
+                id="familyTopicSelect"
+                value={familyTopicIdx}
+                onChange={(e) => {
+                  setFamilyTopicIdx(parseInt(e.target.value, 10) || 0)
+                  setShowFamilySample(false)
+                }}
+                className="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer"
+              >
+                {FAMILY_PARAGRAPH_TOPICS.map((item, idx) => (
+                  <option key={item.name} value={idx}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  let nxt = familyTopicIdx
+                  while (nxt === familyTopicIdx && FAMILY_PARAGRAPH_TOPICS.length > 1) {
+                    nxt = Math.floor(Math.random() * FAMILY_PARAGRAPH_TOPICS.length)
+                  }
+                  setFamilyTopicIdx(nxt)
+                  setShowFamilySample(false)
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span>Đổi đề ngẫu nhiên</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFamilySample((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>{showFamilySample ? 'Ẩn bài mẫu' : 'Xem bài mẫu & gợi ý'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFamilyText('')}
+                className="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Xóa bài
+              </button>
+            </div>
+
+            <div className="space-y-1.5 text-sm sm:text-base text-slate-900">
+              <p className="font-bold">{topic.q}</p>
+              <p className="text-slate-600">Include the following information:</p>
+              <ol className="list-decimal pl-5 space-y-1 text-slate-800">
+                {topic.info.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ol>
+            </div>
+
+            <div>
+              <textarea
+                rows={6}
+                value={familyText}
+                onChange={(e) => setFamilyText(e.target.value)}
+                placeholder="Type your paragraph here (50-60 words)..."
+                className={`w-full rounded-xl border p-3.5 leading-relaxed text-slate-900 placeholder-slate-400 transition focus:outline-none text-sm sm:text-base ${
+                  isInRange
+                    ? 'border-emerald-500 bg-emerald-50/30 ring-2 ring-emerald-500/20'
+                    : 'border-rose-300 bg-rose-50/30 focus:border-rose-500 focus:bg-white'
+                }`}
+              />
+              <div className="mt-2 flex items-center justify-between text-xs sm:text-sm font-bold">
+                <span className={isInRange ? 'text-emerald-600' : 'text-rose-600'}>
+                  {isInRange
+                    ? 'Đạt chuẩn độ dài 50–60 words!'
+                    : famWords < 50
+                      ? `Còn thiếu ${50 - famWords} từ (cần 50–60 words)`
+                      : `Đang thừa ${famWords - 60} từ (giới hạn 60 words)`}
+                </span>
+                <span className={isInRange ? 'text-emerald-600' : 'text-rose-600'}>
+                  {famWords} {famWords === 1 ? 'word' : 'words'}
+                </span>
+              </div>
+            </div>
+
+            {showFamilySample && (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5 text-sm text-emerald-950">
+                <div className="font-bold">
+                  Bài mẫu tham khảo ({countWords(topic.sample)} words):
+                </div>
+                <p className="leading-relaxed">{topic.sample}</p>
+                <div className="p-2.5 rounded-lg bg-white border border-dashed border-emerald-300 text-xs sm:text-sm text-slate-700">
+                  <strong>Cụm từ gợi ý:</strong> {topic.vocab}
+                </div>
+              </div>
+            )}
+          </section>
+        )
+      })()}
+
+      {activeTab === 'test01' && (
+      <>
       {/* Student name input */}
       <section className="rounded-2xl border border-[#FFCCCC] bg-white p-5 shadow-sm sm:p-6">
         <label htmlFor="studentNameInput" className="block text-sm font-bold text-[#E60000]">
@@ -775,6 +1046,8 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
             </button>
           </div>
         </section>
+      )}
+      </>
       )}
     </div>
   )
