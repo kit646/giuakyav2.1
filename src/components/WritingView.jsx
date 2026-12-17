@@ -947,10 +947,6 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
               <strong>Khung chuẩn 3 phần:</strong> (1) Mở thư (<i>Hi ..., How are you? I am writing this email to tell you about...</i>) → (2) Thân thư (đủ 3 ý, dùng <i>because / if</i>) → (3) Kết thư (<i>Let me know soon. All the best, Tai</i>).
             </div>
 
-            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 font-medium">
-              <strong>Khung mẫu đa năng (Part 1):</strong> <i>Let me tell you about ...</i> → Ý 1 &amp; 2 (dùng <i>because / so / when</i>) → Ý 3 → Câu kết (<i>If ..., he/she always ...</i>).
-            </div>
-
             <div className="space-y-1.5 text-sm sm:text-base text-slate-900">
               <p className="font-bold">{topic.q}</p>
               <p className="text-slate-600">In your email:</p>
