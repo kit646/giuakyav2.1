@@ -13,8 +13,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'What you and he often do together at weekends.',
     ],
     sample:
-      'My father is forty-eight years old and works as a civil engineer at a construction company. He is tall with short black hair and a warm smile. Although he is very busy, he is patient and always cares for our family. At weekends, we often play badminton and talk over coffee together.',
-    vocab: 'works as a/an + [nghề nghiệp] | a warm smile (nụ cười ấm áp) | cares for our family (chăm lo cho gia đình)',
+      'Let me tell you about my father. He works as an engineer at a big company in our city. He is tall, friendly, and always has a warm smile because he loves his family. At weekends, we often play badminton and drink coffee together. If I have any problem, he always helps me.',
+    vocab: 'Let me tell you about... | works as an engineer | because he loves his family | If I have any problem, he always helps me.',
   },
   {
     name: '2. Your mother (Thói quen & sở thích)',
@@ -25,8 +25,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'Why she is the most important person to you.',
     ],
     sample:
-      'My mother usually gets up at five thirty every morning to prepare a healthy breakfast for our family before going to work. In her free time, she loves planting colourful flowers and cooking traditional dishes. She is the most important person to me because she always encourages and supports me through every difficulty.',
-    vocab: 'prepare a healthy breakfast (chuẩn bị bữa sáng lành mạnh) | planting flowers (trồng hoa) | supports me (ủng hộ tôi)',
+      'Let me tell you about my mother. She usually gets up at five thirty to cook a healthy breakfast for us. In her free time, she likes planting flowers because it helps her relax. She is very important to me because she always cares for me. If I feel sad, she always makes me happy.',
+    vocab: 'Let me tell you about... | cook a healthy breakfast | because it helps her relax | If I feel sad, she always makes me happy.',
   },
   {
     name: '3. Your older brother (Học tập & ước mơ)',
@@ -37,8 +37,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'What his plan for the future is.',
     ],
     sample:
-      'My older brother, Hung, is twenty-three years old and works as an accountant in Ho Chi Minh City. He is very active and is especially good at playing football and swimming. Whenever he comes home, he often buys gifts for me. Next year, he plans to save money to open his own small shop.',
-    vocab: 'is especially good at + V-ing (đặc biệt giỏi về) | save money (tiết kiệm tiền) | open his own shop (mở cửa hàng riêng)',
+      'Let me tell you about my older brother, Hung. He is twenty-three years old and works in an office in Ho Chi Minh City. He is very active and good at football because he practises every day. Next year, he wants to open a small shop. If he comes home, we always play together.',
+    vocab: 'Let me tell you about... | works in an office | because he practises every day | If he comes home, we always play together.',
   },
   {
     name: '4. Your younger sister (Ngoại hình & việc học)',
@@ -49,8 +49,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'How you usually help her at home.',
     ],
     sample:
-      'My younger sister, Mai, is twelve years old and studies at a secondary school near our house. She has long hair, big bright eyes, and a cheerful personality. At school, her favourite subjects are English and Art because she loves drawing. Every evening, I usually help her check her English homework after dinner.',
-    vocab: 'cheerful personality (tính cách vui vẻ) | favourite subjects (môn học yêu thích) | check her homework (kiểm tra bài tập về nhà)',
+      'Let me tell you about my younger sister, Mai. She is twelve years old and studies at a school near our house. She has long hair and a happy smile. At school, she likes English and Art because she loves drawing. If she has difficult homework in the evening, I always help her.',
+    vocab: 'Let me tell you about... | studies at a school | because she loves drawing | If she has difficult homework..., I always help her.',
   },
   {
     name: '5. Your grandmother (Cuộc sống khi nghỉ hưu)',
@@ -61,8 +61,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'What special memory you have with her.',
     ],
     sample:
-      'My grandmother is seventy-two years old and lives with my parents in our hometown. Although she is retired, she stays active by watering her vegetable garden and listening to the radio every morning. My favourite memory with her is listening to folk stories on summer nights. I always love visiting her during holidays.',
-    vocab: 'stays active (giữ sự năng động) | vegetable garden (vườn rau) | folk stories (chuyện cổ tích / dân gian)',
+      'Let me tell you about my grandmother. She is seventy-two years old and lives with my parents in our hometown. Every morning, she waters her small garden because she enjoys staying active. My favourite memory with her is listening to old stories at night. If I have free time on holidays, I always visit her.',
+    vocab: 'Let me tell you about... | stays active | because she enjoys staying active | If I have free time..., I always visit her.',
   },
   {
     name: '6. Your grandfather (Kinh nghiệm & lời khuyên)',
@@ -73,8 +73,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'What useful advice he often gives you.',
     ],
     sample:
-      'My grandfather used to be a history teacher at a local high school for thirty-five years. Today, he enjoys reading newspapers, drinking green tea, and playing chess with his neighbours. He often advises me to stay honest, read more books, and never give up when facing difficult problems in life.',
-    vocab: 'used to be (đã từng là) | playing chess (chơi cờ) | never give up (không bao giờ bỏ cuộc)',
+      'Let me tell you about my grandfather. In the past, he worked as a history teacher at a local school for many years. Today, he likes reading newspapers and playing chess with his friends because it is fun. He often tells me to study hard. If I need good advice, I always ask him.',
+    vocab: 'Let me tell you about... | worked as a history teacher | because it is fun | If I need good advice, I always ask him.',
   },
   {
     name: '7. Your uncle (Chuyến đi & kỷ niệm)',
@@ -85,8 +85,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'What memorable trip or activity you did together.',
     ],
     sample:
-      'My uncle lives in Da Nang, so I usually meet him twice a year during summer and Tet holidays. He is humorous, generous, and always tells interesting jokes. Last summer, he took me on a memorable camping trip by the beach where we grilled seafood and watched the sunrise together.',
-    vocab: 'twice a year (hai lần một năm) | humorous and generous (hài hước và hào phóng) | watched the sunrise (ngắm bình minh)',
+      'Let me tell you about my uncle. He lives in Da Nang, so I usually meet him twice a year on holidays. He is very funny and kind because he always tells interesting stories. Last summer, we went on a camping trip by the beach. If he visits our house, we always have a great time.',
+    vocab: 'Let me tell you about... | twice a year | because he always tells interesting stories | If he visits..., we always have a great time.',
   },
   {
     name: '8. Your cousin (Tình bạn trong gia đình)',
@@ -97,8 +97,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'Why you enjoy spending time with him/her.',
     ],
     sample:
-      'My cousin, Minh, is nineteen years old and is currently studying Information Technology at university. We are very close because we share the same passion for volleyball and video games. Whenever we meet, we can talk for hours without feeling bored. I enjoy spending time with him because he always understands me.',
-    vocab: 'share the same passion for (có chung niềm đam mê với) | without feeling bored (mà không thấy chán) | understands me (hiểu tôi)',
+      'Let me tell you about my cousin, Minh. He is nineteen years old and studies IT at a big university. We are very close because we both like volleyball and video games. When we meet, we can talk for hours without feeling bored. If I feel tired after school, he always plays games with me.',
+    vocab: 'Let me tell you about... | because we both like... | When we meet... | If I feel tired..., he always plays games with me.',
   },
   {
     name: '9. Your whole family (Bữa cơm & hoạt động cuối tuần)',
@@ -109,8 +109,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'Why family time is meaningful to you.',
     ],
     sample:
-      'There are four people in my family: my parents, my younger sister, and me. Every Sunday evening, we cook a big dinner together, share stories about our week, and watch a funny movie in the living room. Family time is deeply meaningful to me because it helps us relax and stay closely connected.',
-    vocab: 'share stories about our week (chia sẻ chuyện trong tuần) | deeply meaningful (vô cùng ý nghĩa) | stay closely connected (gắn kết chặt chẽ)',
+      'Let me tell you about my family. There are four people in my family: my parents, my sister, and me. Every Sunday evening, we cook dinner together and watch a funny movie because everyone is free. Family time is very special to me. If we stay together at weekends, we always feel happy.',
+    vocab: 'Let me tell you about... | because everyone is free | If we stay together at weekends, we always feel happy.',
   },
   {
     name: '10. A relative living far away (Người thân ở xa)',
@@ -121,8 +121,8 @@ const FAMILY_PARAGRAPH_TOPICS = [
       'When you hope to visit him/her next.',
     ],
     sample:
-      'My aunt, Lan, moved to Australia five years ago and now works at a bakery in Melbourne. Although she lives far away, my family keeps in touch with her through video calls every weekend. She often sends us photos of her life there. I hope to save enough money to visit her next summer.',
-    vocab: 'keeps in touch with (giữ liên lạc với) | through video calls (qua các cuộc gọi video) | save enough money (tiết kiệm đủ tiền)',
+      'Let me tell you about my aunt, Lan. She moved to Australia five years ago and now works at a bakery there. Although she lives far away, we still talk on video calls every weekend because we miss her. She often sends us nice photos. If I save enough money, I will visit her.',
+    vocab: 'Let me tell you about... | talk on video calls | because we miss her | If I save enough money, I will visit her.',
   },
 ]
 
@@ -148,8 +148,8 @@ const EMAIL_TOPICS = [
       'Invite Jack to join your family for a picnic this Sunday.',
     ],
     sample:
-      "Hi Jack,\nHow's it going? I am writing this email to tell you about my family activities.\nAt weekends, we usually cook dinner and watch movies together because everyone is free. I really enjoy playing badminton with my dad because it makes me healthy. Would you like to join my family for a picnic this Sunday? If you come, we will bring yummy food!\nI am looking forward to hearing from you.\nBest,\nTai",
-    vocab: 'cook dinner together (nấu bữa tối cùng nhau) | makes me healthy (giúp mình khỏe mạnh) | join my family for a picnic',
+      'Hi Jack,\nHow are you? I am writing this email to tell you about my family activities.\nAt weekends, we usually cook dinner and watch movies together because everyone is free. I really enjoy playing badminton with my dad because it makes me healthy. Would you like to join my family for a picnic this Sunday? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'cook dinner together | because everyone is free | Would you like to ...? | If you come, we will have a great time!',
   },
   {
     name: '3. Your favourite hobby (Sở thích cá nhân)',
@@ -160,8 +160,8 @@ const EMAIL_TOPICS = [
       'Invite Anna to do this hobby with you next Saturday.',
     ],
     sample:
-      'Hi Anna,\nHow are you? I am writing this email to tell you about my favourite hobby.\nMy favourite hobby is playing badminton, and I usually play it every afternoon after school. I like it because it helps me stay strong and meet new friends. Would you like to play badminton with me next Saturday? If you come, I will bring an extra racket!\nLet me know soon.\nBest,\nTai',
-    vocab: 'favourite hobby (sở thích yêu thích) | stay strong (giữ sức khỏe) | extra racket (vợt dự phòng)',
+      'Hi Anna,\nHow are you? I am writing this email to tell you about my favourite hobby.\nMy favourite hobby is playing badminton, and I usually play it every afternoon because I want to stay strong. I also enjoy it because I can meet my friends at the park. Would you like to play badminton with me next Saturday? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'favourite hobby | because I want to stay strong | Would you like to ...? | If you come, we will have a great time!',
   },
   {
     name: '4. Your birthday party (Mời tiệc sinh nhật)',
@@ -172,8 +172,8 @@ const EMAIL_TOPICS = [
       'Ask him what music or games he likes.',
     ],
     sample:
-      'Hi Minh,\nI hope you are doing well. I am writing this email to invite you to my birthday party.\nMy party will be at my house at 6 p.m. this Saturday. We will eat pizza, drink fruit juice, and sing karaoke because everyone loves music. What songs or games do you like? If you come early, we can play games together!\nLet me know soon.\nAll the best,\nTai',
-    vocab: 'at 6 p.m. this Saturday | sing karaoke | If you come early, we can ...',
+      'Hi Minh,\nHow are you? I am writing this email to tell you about my birthday party.\nMy party will be at my house at 6 p.m. this Saturday because it is my birthday. We will eat pizza, drink juice, and sing karaoke because everyone loves music. Would you like to tell me what songs or games you like? If you come early, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'at my house at 6 p.m. | because everyone loves music | Would you like to ...? | If you come early, we will have a great time!',
   },
   {
     name: '5. A school trip (Chuyến đi thực tế của trường)',
@@ -184,8 +184,8 @@ const EMAIL_TOPICS = [
       'Why you enjoyed the trip.',
     ],
     sample:
-      'Hi Sam,\nLong time no see! I am writing this email to tell you about my school trip last week.\nMy class went to a big museum in the city centre by bus. We saw many old photos and learned about local history. I really enjoyed the trip because the guide was funny and I took great pictures with my friends. If you visit my city, we can go there together!\nWrite soon.\nBest,\nTai',
-    vocab: 'by bus (bằng xe buýt) | local history (lịch sử địa phương) | took great pictures (chụp ảnh đẹp)',
+      'Hi Sam,\nHow are you? I am writing this email to tell you about my school trip last week.\nMy class went to a big museum in the city centre by bus because it is far from school. We saw old photos and learned about history because it was very interesting. Would you like to visit that museum with me next month? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'went to ... by bus | because it is far | because it was very interesting | If you come, we will have a great time!',
   },
   {
     name: '6. Your new pet (Thú cưng mới)',
@@ -196,8 +196,8 @@ const EMAIL_TOPICS = [
       'Invite Lucy to come to your home to see your pet.',
     ],
     sample:
-      'Hi Lucy,\nHow are things? I am writing this email to tell you about my new pet.\nLast week, I got a small white dog, and his name is Milo. He has big brown eyes and loves running in the garden because he is very active. Would you like to visit my house this Sunday to see him? If you come, Milo will be very happy!\nLet me know soon.\nBest,\nTai',
-    vocab: 'a small white dog | very active (rất năng động) | visit my house to see him',
+      'Hi Lucy,\nHow are you? I am writing this email to tell you about my new pet.\nLast week, I got a small white dog named Milo because I love animals. He has big brown eyes and likes running in the garden because he is very active. Would you like to visit my house this Sunday to see him? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'a small white dog | because I love animals | Would you like to visit...? | If you come, we will have a great time!',
   },
   {
     name: '7. Weekend plans (Kế hoạch cuối tuần)',
@@ -208,8 +208,8 @@ const EMAIL_TOPICS = [
       'Invite Ben to join you.',
     ],
     sample:
-      'Hi Ben,\nHow are you? I am writing this email to tell you about my plans for this weekend.\nOn Saturday morning, I am going to clean my room and finish my homework because I want to be free later. On Sunday, I will go to the cinema with my cousin. Would you like to join us? If you come, we will buy popcorn together!\nLet me know soon.\nAll the best,\nTai',
-    vocab: 'am going to + V (dự định làm gì) | finish my homework | buy popcorn (mua bắp rang)',
+      'Hi Ben,\nHow are you? I am writing this email to tell you about my plans for this weekend.\nOn Saturday morning, I am going to clean my room and finish my homework because I want to be free later. On Sunday, I will go to the cinema with my cousin because there is a good movie. Would you like to join us this Sunday? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'am going to + V | because I want to be free | Would you like to join us? | If you come, we will have a great time!',
   },
   {
     name: '8. Your favourite restaurant (Quán ăn yêu thích)',
@@ -220,8 +220,8 @@ const EMAIL_TOPICS = [
       'Invite Emma to eat there with you.',
     ],
     sample:
-      'Hi Emma,\nI hope you are doing well. I am writing this email to tell you about my favourite restaurant.\nThere is a nice noodle shop near my house, and I go there every Friday evening. I usually order beef noodles and iced tea because the food is delicious and cheap. Would you like to have dinner there with me this Friday? If you come, it will be my treat!\nLet me know soon.\nBest,\nTai',
-    vocab: 'noodle shop (quán mì/phở) | delicious and cheap (ngon và rẻ) | it will be my treat (mình sẽ khao bạn)',
+      'Hi Emma,\nHow are you? I am writing this email to tell you about my favourite restaurant.\nThere is a nice noodle shop near my house, and I go there every Friday because it is very close. I usually order beef noodles and iced tea because the food is delicious and cheap. Would you like to eat there with me this Friday? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'noodle shop near my house | because the food is delicious and cheap | Would you like to eat...? | If you come, we will have a great time!',
   },
   {
     name: '9. Buying something new (Mua đồ mới)',
@@ -232,8 +232,8 @@ const EMAIL_TOPICS = [
       'How you feel about it.',
     ],
     sample:
-      'Hi Alex,\nHow have you been? I am writing this email to tell you about a new bike I bought yesterday.\nI bought a blue bike at a shop near the market. I needed it because my school is quite far from my house, and taking the bus takes a long time. I feel very happy because riding a bike is fast and good exercise. If you are free, let us ride together!\nBest,\nTai',
-    vocab: 'bought a blue bike | takes a long time (mất nhiều thời gian) | good exercise (tập thể dục tốt)',
+      'Hi Alex,\nHow are you? I am writing this email to tell you about a new bike I bought yesterday.\nI bought a blue bike at a shop near the market because my school is far from home. I feel very happy with it because riding a bike is fast and good exercise. Would you like to ride bikes together this Saturday? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'bought a blue bike | because my school is far | because riding a bike is fast | If you come, we will have a great time!',
   },
   {
     name: '10. Helping with English homework (Giúp bạn học bài)',
@@ -244,8 +244,8 @@ const EMAIL_TOPICS = [
       'Why studying together is a good idea.',
     ],
     sample:
-      'Hi Linh,\nHow are you? I am writing this email to reply about studying English together.\nWe can meet at the school library at 3 p.m. this Thursday because it is very quiet there. I will bring my English notebook and some easy practice tests. Studying together is a great idea because we can help each other. If you have any difficult questions, bring them with you!\nSee you soon.\nTai',
-    vocab: 'school library (thư viện trường) | help each other (giúp đỡ lẫn nhau) | practice tests (đề luyện tập)',
+      'Hi Linh,\nHow are you? I am writing this email to tell you about studying English together.\nWe can meet at the school library at 3 p.m. this Thursday because it is very quiet there. I will bring my English notebook and some easy tests because we can practise together. Would you like to meet me at the library this Thursday? If you come, we will have a great time!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'at the school library | because it is very quiet | because we can practise together | If you come, we will have a great time!',
   },
 ]
 
@@ -947,6 +947,10 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
               <strong>Khung chuẩn 3 phần:</strong> (1) Mở thư (<i>Hi ..., How are you? I am writing this email to tell you about...</i>) → (2) Thân thư (đủ 3 ý, dùng <i>because / if</i>) → (3) Kết thư (<i>Let me know soon. All the best, Tai</i>).
             </div>
 
+            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 font-medium">
+              <strong>Khung mẫu đa năng (Part 1):</strong> <i>Let me tell you about ...</i> → Ý 1 &amp; 2 (dùng <i>because / so / when</i>) → Ý 3 → Câu kết (<i>If ..., he/she always ...</i>).
+            </div>
+
             <div className="space-y-1.5 text-sm sm:text-base text-slate-900">
               <p className="font-bold">{topic.q}</p>
               <p className="text-slate-600">In your email:</p>
@@ -1058,6 +1062,10 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
               >
                 Xóa bài
               </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 font-medium">
+              <strong>Khung mẫu đa năng (Part 1):</strong> <i>Let me tell you about ...</i> → Ý 1 &amp; 2 (dùng <i>because / so / when</i>) → Ý 3 → Câu kết (<i>If ..., he/she always ...</i>).
             </div>
 
             <div className="space-y-1.5 text-sm sm:text-base text-slate-900">
