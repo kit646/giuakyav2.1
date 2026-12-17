@@ -126,6 +126,129 @@ const FAMILY_PARAGRAPH_TOPICS = [
   },
 ]
 
+const EMAIL_TOPICS = [
+  {
+    name: '1. Your neighbourhood (Đề Test 1 - HahaHihi)',
+    q: 'Write an email to your friend, HahaHihi, about the area where you live.',
+    info: [
+      'Describe your neighbourhood and its location.',
+      'Tell her about two places you often visit there.',
+      'Invite her to spend the weekend in your town or city.',
+    ],
+    sample:
+      'Hi HahaHihi,\nHow are you? I am writing this email to tell you about the area where I live.\nI live in a quiet neighbourhood near my school because it is safe. Every afternoon, I walk in a big park because it helps me relax. On Sundays, I drink milk tea at a small cafe. Would you like to visit my city this weekend? If you come, we will have fun!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'quiet neighbourhood (khu dân cư yên tĩnh) | because it helps me relax | Would you like to ...? | If you come, we will have fun!',
+  },
+  {
+    name: '2. Family activities & picnic (Đề mẫu - Jack)',
+    q: 'Write an informal email to your friend, Jack, about the activities you do with your family.',
+    info: [
+      'Tell him what you usually do with your family at weekends.',
+      'Describe an activity you really enjoy doing with them.',
+      'Invite Jack to join your family for a picnic this Sunday.',
+    ],
+    sample:
+      "Hi Jack,\nHow's it going? I am writing this email to tell you about my family activities.\nAt weekends, we usually cook dinner and watch movies together because everyone is free. I really enjoy playing badminton with my dad because it makes me healthy. Would you like to join my family for a picnic this Sunday? If you come, we will bring yummy food!\nI am looking forward to hearing from you.\nBest,\nTai",
+    vocab: 'cook dinner together (nấu bữa tối cùng nhau) | makes me healthy (giúp mình khỏe mạnh) | join my family for a picnic',
+  },
+  {
+    name: '3. Your favourite hobby (Sở thích cá nhân)',
+    q: 'Write an email to your friend, Anna, about your favourite hobby.',
+    info: [
+      'Say what your favourite hobby is and when you do it.',
+      'Explain why you like this hobby.',
+      'Invite Anna to do this hobby with you next Saturday.',
+    ],
+    sample:
+      'Hi Anna,\nHow are you? I am writing this email to tell you about my favourite hobby.\nMy favourite hobby is playing badminton, and I usually play it every afternoon after school. I like it because it helps me stay strong and meet new friends. Would you like to play badminton with me next Saturday? If you come, I will bring an extra racket!\nLet me know soon.\nBest,\nTai',
+    vocab: 'favourite hobby (sở thích yêu thích) | stay strong (giữ sức khỏe) | extra racket (vợt dự phòng)',
+  },
+  {
+    name: '4. Your birthday party (Mời tiệc sinh nhật)',
+    q: 'Write an email to invite your friend, Minh, to your birthday party.',
+    info: [
+      'Tell him when and where the party will be.',
+      'Describe what food and activities there will be at the party.',
+      'Ask him what music or games he likes.',
+    ],
+    sample:
+      'Hi Minh,\nI hope you are doing well. I am writing this email to invite you to my birthday party.\nMy party will be at my house at 6 p.m. this Saturday. We will eat pizza, drink fruit juice, and sing karaoke because everyone loves music. What songs or games do you like? If you come early, we can play games together!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'at 6 p.m. this Saturday | sing karaoke | If you come early, we can ...',
+  },
+  {
+    name: '5. A school trip (Chuyến đi thực tế của trường)',
+    q: 'Write an email to your friend, Sam, about a school trip you went on last week.',
+    info: [
+      'Where you went and how you travelled there.',
+      'What you saw or did during the trip.',
+      'Why you enjoyed the trip.',
+    ],
+    sample:
+      'Hi Sam,\nLong time no see! I am writing this email to tell you about my school trip last week.\nMy class went to a big museum in the city centre by bus. We saw many old photos and learned about local history. I really enjoyed the trip because the guide was funny and I took great pictures with my friends. If you visit my city, we can go there together!\nWrite soon.\nBest,\nTai',
+    vocab: 'by bus (bằng xe buýt) | local history (lịch sử địa phương) | took great pictures (chụp ảnh đẹp)',
+  },
+  {
+    name: '6. Your new pet (Thú cưng mới)',
+    q: 'Write an email to your friend, Lucy, about a new pet you got.',
+    info: [
+      'What kind of pet it is and what its name is.',
+      'What it looks like and what it likes doing.',
+      'Invite Lucy to come to your home to see your pet.',
+    ],
+    sample:
+      'Hi Lucy,\nHow are things? I am writing this email to tell you about my new pet.\nLast week, I got a small white dog, and his name is Milo. He has big brown eyes and loves running in the garden because he is very active. Would you like to visit my house this Sunday to see him? If you come, Milo will be very happy!\nLet me know soon.\nBest,\nTai',
+    vocab: 'a small white dog | very active (rất năng động) | visit my house to see him',
+  },
+  {
+    name: '7. Weekend plans (Kế hoạch cuối tuần)',
+    q: 'Write an email to your friend, Ben, about your plans for this weekend.',
+    info: [
+      'What you are going to do on Saturday morning.',
+      'Who you are going to meet on Sunday.',
+      'Invite Ben to join you.',
+    ],
+    sample:
+      'Hi Ben,\nHow are you? I am writing this email to tell you about my plans for this weekend.\nOn Saturday morning, I am going to clean my room and finish my homework because I want to be free later. On Sunday, I will go to the cinema with my cousin. Would you like to join us? If you come, we will buy popcorn together!\nLet me know soon.\nAll the best,\nTai',
+    vocab: 'am going to + V (dự định làm gì) | finish my homework | buy popcorn (mua bắp rang)',
+  },
+  {
+    name: '8. Your favourite restaurant (Quán ăn yêu thích)',
+    q: 'Write an email to your friend, Emma, about your favourite restaurant.',
+    info: [
+      'Where the restaurant is and how often you go there.',
+      'What food you usually order and why you like it.',
+      'Invite Emma to eat there with you.',
+    ],
+    sample:
+      'Hi Emma,\nI hope you are doing well. I am writing this email to tell you about my favourite restaurant.\nThere is a nice noodle shop near my house, and I go there every Friday evening. I usually order beef noodles and iced tea because the food is delicious and cheap. Would you like to have dinner there with me this Friday? If you come, it will be my treat!\nLet me know soon.\nBest,\nTai',
+    vocab: 'noodle shop (quán mì/phở) | delicious and cheap (ngon và rẻ) | it will be my treat (mình sẽ khao bạn)',
+  },
+  {
+    name: '9. Buying something new (Mua đồ mới)',
+    q: 'Write an email to your friend, Alex, about something new you bought recently.',
+    info: [
+      'What you bought and where you bought it.',
+      'Why you needed or wanted it.',
+      'How you feel about it.',
+    ],
+    sample:
+      'Hi Alex,\nHow have you been? I am writing this email to tell you about a new bike I bought yesterday.\nI bought a blue bike at a shop near the market. I needed it because my school is quite far from my house, and taking the bus takes a long time. I feel very happy because riding a bike is fast and good exercise. If you are free, let us ride together!\nBest,\nTai',
+    vocab: 'bought a blue bike | takes a long time (mất nhiều thời gian) | good exercise (tập thể dục tốt)',
+  },
+  {
+    name: '10. Helping with English homework (Giúp bạn học bài)',
+    q: 'Write an email to your friend, Linh, who wants to study English with you.',
+    info: [
+      'When and where you can meet to study.',
+      'What you will bring to help her.',
+      'Why studying together is a good idea.',
+    ],
+    sample:
+      'Hi Linh,\nHow are you? I am writing this email to reply about studying English together.\nWe can meet at the school library at 3 p.m. this Thursday because it is very quiet there. I will bring my English notebook and some easy practice tests. Studying together is a great idea because we can help each other. If you have any difficult questions, bring them with you!\nSee you soon.\nTai',
+    vocab: 'school library (thư viện trường) | help each other (giúp đỡ lẫn nhau) | practice tests (đề luyện tập)',
+  },
+]
+
 function countWords(text) {
   const trimmed = String(text || '').trim()
   if (!trimmed) return 0
@@ -595,7 +718,7 @@ function buildGradingReportPdf(report) {
 }
 
 export default function WritingView({ onNavigateHome, isMobileMode = false }) {
-  const [activeTab, setActiveTab] = useState('test01') // 'test01' | 'family'
+  const [activeTab, setActiveTab] = useState('test01') // 'test01' | 'family' | 'email'
   const [studentName, setStudentName] = useState('')
   const [part1Text, setPart1Text] = useState('')
   const [part2Text, setPart2Text] = useState('')
@@ -605,6 +728,10 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
   const [familyTopicIdx, setFamilyTopicIdx] = useState(0)
   const [familyText, setFamilyText] = useState('')
   const [showFamilySample, setShowFamilySample] = useState(false)
+
+  const [emailTopicIdx, setEmailTopicIdx] = useState(0)
+  const [emailText, setEmailText] = useState('')
+  const [showEmailSample, setShowEmailSample] = useState(false)
 
   // Restore saved draft on mount
   useEffect(() => {
@@ -739,7 +866,135 @@ export default function WritingView({ onNavigateHome, isMobileMode = false }) {
         >
           Luyện Đoạn Văn: Family Members (10 đề)
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('email')}
+          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            activeTab === 'email'
+              ? 'bg-brand-600 text-white shadow-sm'
+              : 'text-slate-700 hover:bg-white'
+          }`}
+        >
+          Luyện Viết Email (Part 2 • 10 đề)
+        </button>
       </div>
+
+      {activeTab === 'email' && (() => {
+        const topic = EMAIL_TOPICS[emailTopicIdx] || EMAIL_TOPICS[0]
+        const emailWords = countWords(emailText)
+        const isGoodLen = emailWords >= 35
+        return (
+          <section className="rounded-2xl border border-brand-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="flex items-center justify-between border-b border-brand-100 pb-3">
+              <h2 className="text-lg font-extrabold text-brand-700">PART 2 • INFORMAL EMAIL PRACTICE (A2.1)</h2>
+              <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+                5 points
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <label htmlFor="emailTopicSelect" className="text-xs sm:text-sm font-bold text-slate-700">
+                Chọn đề Email:
+              </label>
+              <select
+                id="emailTopicSelect"
+                value={emailTopicIdx}
+                onChange={(e) => {
+                  setEmailTopicIdx(parseInt(e.target.value, 10) || 0)
+                  setShowEmailSample(false)
+                }}
+                className="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer"
+              >
+                {EMAIL_TOPICS.map((item, idx) => (
+                  <option key={item.name} value={idx}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  let nxt = emailTopicIdx
+                  while (nxt === emailTopicIdx && EMAIL_TOPICS.length > 1) {
+                    nxt = Math.floor(Math.random() * EMAIL_TOPICS.length)
+                  }
+                  setEmailTopicIdx(nxt)
+                  setShowEmailSample(false)
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span>Đổi đề ngẫu nhiên</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEmailSample((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>{showEmailSample ? 'Ẩn bài mẫu' : 'Xem bài mẫu & gợi ý'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setEmailText('')}
+                className="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Xóa bài
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900 font-medium">
+              <strong>Khung chuẩn 3 phần:</strong> (1) Mở thư (<i>Hi ..., How are you? I am writing this email to tell you about...</i>) → (2) Thân thư (đủ 3 ý, dùng <i>because / if</i>) → (3) Kết thư (<i>Let me know soon. All the best, Tai</i>).
+            </div>
+
+            <div className="space-y-1.5 text-sm sm:text-base text-slate-900">
+              <p className="font-bold">{topic.q}</p>
+              <p className="text-slate-600">In your email:</p>
+              <ul className="list-disc pl-5 space-y-1 text-slate-800">
+                {topic.info.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <textarea
+                rows={8}
+                value={emailText}
+                onChange={(e) => setEmailText(e.target.value)}
+                placeholder={'Hi ...,\nHow are you? I am writing this email to tell you about...\n\n...\n\nLet me know soon.\nAll the best,\nTai'}
+                className={`w-full rounded-xl border p-3.5 leading-relaxed text-slate-900 placeholder-slate-400 transition focus:outline-none text-sm sm:text-base ${
+                  isGoodLen
+                    ? 'border-emerald-500 bg-emerald-50/30 ring-2 ring-emerald-500/20'
+                    : 'border-brand-300 bg-brand-50/20 focus:border-brand-500 focus:bg-white'
+                }`}
+              />
+              <div className="mt-2 flex items-center justify-between text-xs sm:text-sm font-bold">
+                <span className={isGoodLen ? 'text-emerald-600' : 'text-slate-500'}>
+                  {isGoodLen
+                    ? 'Độ dài tốt (nên viết khoảng 50–85 từ đủ 3 phần Opening / Body / Closing).'
+                    : `Khuyên viết tối thiểu 35+ từ (còn ${35 - emailWords} từ nữa).`}
+                </span>
+                <span className={isGoodLen ? 'text-emerald-600' : 'text-brand-700'}>
+                  {emailWords} {emailWords === 1 ? 'word' : 'words'}
+                </span>
+              </div>
+            </div>
+
+            {showEmailSample && (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5 text-sm text-emerald-950">
+                <div className="font-bold">
+                  Bài mẫu tham khảo ({countWords(topic.sample)} words):
+                </div>
+                <p className="leading-relaxed whitespace-pre-line">{topic.sample}</p>
+                <div className="p-2.5 rounded-lg bg-white border border-dashed border-emerald-300 text-xs sm:text-sm text-slate-700">
+                  <strong>Cụm từ gợi ý:</strong> {topic.vocab}
+                </div>
+              </div>
+            )}
+          </section>
+        )
+      })()}
 
       {activeTab === 'family' && (() => {
         const topic = FAMILY_PARAGRAPH_TOPICS[familyTopicIdx] || FAMILY_PARAGRAPH_TOPICS[0]
