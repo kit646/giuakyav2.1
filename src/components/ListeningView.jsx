@@ -86,7 +86,16 @@ export default function ListeningView({
     return map
   }, [result])
 
-  const [activePartIndex, setActivePartIndex] = useState(0)
+  const partStorageKey = test?.test_id ? `a2_active_part_${test.test_id}_listening` : null
+  const [activePartIndex, setActivePartIndex] = useState(() => {
+    if (!partStorageKey) return 0
+    try {
+      const saved = Number(sessionStorage.getItem(partStorageKey))
+      return Number.isInteger(saved) && saved >= 0 && saved < parts.length ? saved : 0
+    } catch {
+      return 0
+    }
+  })
   const currentPart = parts[activePartIndex] || parts[0]
   const scopeRef = useRef(null)
 
@@ -107,6 +116,14 @@ export default function ListeningView({
       revertOnUpdate: true,
     }
   )
+
+  // Persist active listening part across page reloads
+  useEffect(() => {
+    if (!partStorageKey) return
+    try {
+      sessionStorage.setItem(partStorageKey, String(activePartIndex))
+    } catch {}
+  }, [activePartIndex, partStorageKey])
 
   // Automatically return to Part 1 when user resets all questions
   useEffect(() => {

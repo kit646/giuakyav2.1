@@ -718,43 +718,54 @@ function buildGradingReportPdf(report) {
 }
 
 export default function WritingView({ onNavigateHome, isMobileMode = false }) {
-  const [activeTab, setActiveTab] = useState('test01') // 'test01' | 'family' | 'email'
-  const [studentName, setStudentName] = useState('')
-  const [part1Text, setPart1Text] = useState('')
-  const [part2Text, setPart2Text] = useState('')
+  const initialSaved = (() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      return raw ? JSON.parse(raw) : {}
+    } catch {
+      return {}
+    }
+  })()
+
+  const [activeTab, setActiveTab] = useState(() =>
+    ['test01', 'family', 'email'].includes(initialSaved.activeTab) ? initialSaved.activeTab : 'test01'
+  ) // 'test01' | 'family' | 'email'
+  const [studentName, setStudentName] = useState(() => initialSaved.studentName || '')
+  const [part1Text, setPart1Text] = useState(() => initialSaved.part1Text || '')
+  const [part2Text, setPart2Text] = useState(() => initialSaved.part2Text || '')
   const [statusMessage, setStatusMessage] = useState('')
   const [assessmentReport, setAssessmentReport] = useState(null)
 
-  const [familyTopicIdx, setFamilyTopicIdx] = useState(0)
-  const [familyText, setFamilyText] = useState('')
+  const [familyTopicIdx, setFamilyTopicIdx] = useState(() =>
+    Number.isInteger(initialSaved.familyTopicIdx) ? initialSaved.familyTopicIdx : 0
+  )
+  const [familyText, setFamilyText] = useState(() => initialSaved.familyText || '')
   const [showFamilySample, setShowFamilySample] = useState(false)
 
-  const [emailTopicIdx, setEmailTopicIdx] = useState(0)
-  const [emailText, setEmailText] = useState('')
+  const [emailTopicIdx, setEmailTopicIdx] = useState(() =>
+    Number.isInteger(initialSaved.emailTopicIdx) ? initialSaved.emailTopicIdx : 0
+  )
+  const [emailText, setEmailText] = useState(() => initialSaved.emailText || '')
   const [showEmailSample, setShowEmailSample] = useState(false)
 
-  // Restore saved draft on mount
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (parsed.studentName) setStudentName(parsed.studentName)
-        if (parsed.part1Text) setPart1Text(parsed.part1Text)
-        if (parsed.part2Text) setPart2Text(parsed.part2Text)
-      }
-    } catch (_) {}
-  }, [])
-
-  // Persist draft automatically
+  // Persist draft and active writing tab/topic automatically
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ studentName, part1Text, part2Text })
+        JSON.stringify({
+          activeTab,
+          studentName,
+          part1Text,
+          part2Text,
+          familyTopicIdx,
+          familyText,
+          emailTopicIdx,
+          emailText,
+        })
       )
     } catch (_) {}
-  }, [studentName, part1Text, part2Text])
+  }, [activeTab, studentName, part1Text, part2Text, familyTopicIdx, familyText, emailTopicIdx, emailText])
 
   const w1 = countWords(part1Text)
   const w2 = countWords(part2Text)

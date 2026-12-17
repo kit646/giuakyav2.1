@@ -38,6 +38,27 @@ import {
 } from './services/storage'
 import { Loader2, AlertCircle, HelpCircle, Smartphone, Monitor } from 'lucide-react'
 
+const NAV_STATE_KEY = 'a2_nav_state'
+const VIEW_SCROLL_KEY = 'a2_view_scroll_y'
+const DASHBOARD_FILTER_KEY = 'a2_dashboard_filter'
+
+const loadSavedNavState = () => {
+  try {
+    const raw = localStorage.getItem(NAV_STATE_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+const saveNavState = (state) => {
+  try {
+    localStorage.setItem(NAV_STATE_KEY, JSON.stringify(state))
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export default function App() {
   const [loading, setLoading] = useState(true)
   const [loadingTest, setLoadingTest] = useState(false)
@@ -48,7 +69,7 @@ export default function App() {
   const [currentView, setCurrentView] = useState('dashboard')
   const [dashboardFilter, setDashboardFilter] = useState(() => {
     try {
-      return sessionStorage.getItem('a2_dashboard_filter') || 'all'
+      return localStorage.getItem(DASHBOARD_FILTER_KEY) || sessionStorage.getItem(DASHBOARD_FILTER_KEY) || 'all'
     } catch {
       return 'all'
     }
@@ -75,12 +96,14 @@ export default function App() {
   const isFirstViewRef = useRef(true)
   const dashboardScrollYRef = useRef(0)
   const shouldRestoreDashboardScrollRef = useRef(false)
+  const pendingReloadScrollYRef = useRef(null)
 
   const handleDashboardFilterChange = (nextFilter) => {
     setDashboardFilter(nextFilter)
     dashboardScrollYRef.current = 0
     try {
-      sessionStorage.setItem('a2_dashboard_filter', nextFilter)
+      localStorage.setItem(DASHBOARD_FILTER_KEY, nextFilter)
+      sessionStorage.setItem(DASHBOARD_FILTER_KEY, nextFilter)
     } catch {
       // ignore storage errors
     }
@@ -275,6 +298,87 @@ export default function App() {
         setProgress(getAllTestProgress())
         setSavedCounts(getAllSavedAnswerCounts())
         setStats(getGlobalStats())
+
+        // Restore last active view & test when user reloads the page
+        const savedNav = loadSavedNavState()
+        const savedScrollRaw = sessionStorage.getItem(VIEW_SCROLL_KEY)
+        const savedScrollY = savedScrollRaw ? Number(savedScrollRaw) : 0
+        if (savedScrollY > 0 && Number.isFinite(savedScrollY)) {
+          pendingReloadScrollYRef.current = savedScrollY
+        }
+
+        if (savedNav && savedNav.currentView && savedNav.currentView !== 'dashboard') {
+          const allTestsList = [
+            ...(data.sample_test ? [data.sample_test] : []),
+            ...(data.tests || []),
+            ...(data.online_tests || []),
+            ...(data.final_ck_tests || []),
+          ]
+
+          if (savedNav.currentView === 'writing') {
+            setActiveTest({ title: 'English Writing Practice - WRITING TEST 01' })
+            setActivePaperKey('writing')
+            setExamMode('study')
+            setReviewMode(false)
+            setCurrentView('writing')
+          } else if (savedNav.currentView === 'speaking') {
+            setActiveTest({ title: 'A2.1 SPEAKING TEST (Tiếng Anh 1)' })
+            setActivePaperKey('speaking')
+            setExamMode('study')
+            setReviewMode(false)
+            setCurrentView('speaking')
+          } else if (savedNav.testId && savedNav.paperKey) {
+            const matchedTest = allTestsList.find((t) => t.test_id === savedNav.testId)
+            if (matchedTest) {
+              const paperKey = savedNav.paperKey
+              const mode = savedNav.examMode === 'exam' ? 'exam' : 'study'
+              const isReview = Boolean(savedNav.reviewMode)
+              const existingResult = fetchResult(matchedTest.test_id, paperKey)
+
+              if (savedNav.currentView === 'result' && existingResult) {
+                setActiveTest(matchedTest)
+                setActivePaperKey(paperKey)
+                setCurrentResult(existingResult)
+                setReviewMode(false)
+                setCurrentView('result')
+              } else if (savedNav.currentView === 'reading' || savedNav.currentView === 'listening') {
+                setActivePaperKey(paperKey)
+                setExamMode(mode)
+                setReviewMode(isReview)
+                setAnswers(getSavedAnswers(matchedTest.test_id, paperKey))
+                setFlagged(getFlaggedQuestions(matchedTest.test_id, paperKey))
+                if (isReview && existingResult) {
+                  setCurrentResult(existingResult)
+                }
+                if (mode === 'exam' && !isReview) {
+                  const defaultSeconds = paperKey === 'listening' ? 30 * 60 : 45 * 60
+                  const savedTime = Number(savedNav.timeLeft)
+                  setTimeLeft(savedTime > 0 && Number.isFinite(savedTime) ? savedTime : defaultSeconds)
+                } else {
+                  setTimeLeft(0)
+                }
+                setCurrentView(paperKey === 'listening' ? 'listening' : 'reading')
+
+                const hasLoadedPaper =
+                  matchedTest?.papers &&
+                  typeof matchedTest.papers[paperKey] === 'object' &&
+                  Array.isArray(matchedTest.papers[paperKey].parts)
+
+                if (hasLoadedPaper) {
+                  setActiveTest(matchedTest)
+                } else {
+                  setLoadingTest(true)
+                  try {
+                    const fullTest = await loadTestDetail(matchedTest)
+                    setActiveTest(fullTest)
+                  } finally {
+                    setLoadingTest(false)
+                  }
+                }
+              }
+            }
+          }
+        }
       } catch (err) {
         console.error('Failed to init app:', err)
         setError('Không thể tải dữ liệu đề thi. Vui lòng kiểm tra lại file /extracted_data/tests_index.json.')
@@ -284,6 +388,57 @@ export default function App() {
     }
     init()
   }, [])
+
+  // Persist current navigation state so page reload keeps the user in the exact same place
+  useEffect(() => {
+    if (loading) return
+    saveNavState({
+      currentView,
+      testId: activeTest?.test_id || null,
+      paperKey: activePaperKey || '',
+      examMode,
+      reviewMode,
+      timeLeft,
+    })
+  }, [loading, currentView, activeTest?.test_id, activePaperKey, examMode, reviewMode, timeLeft])
+
+  // Persist scroll position of current view for reload restoration
+  useEffect(() => {
+    let timer = null
+    const persistScroll = () => {
+      try {
+        sessionStorage.setItem(VIEW_SCROLL_KEY, String(window.scrollY || 0))
+      } catch {
+        // ignore
+      }
+    }
+    const handleScroll = () => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(persistScroll, 150)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('pagehide', persistScroll)
+    window.addEventListener('beforeunload', persistScroll)
+    return () => {
+      if (timer) clearTimeout(timer)
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('pagehide', persistScroll)
+      window.removeEventListener('beforeunload', persistScroll)
+    }
+  }, [])
+
+  // Restore scroll position once after reload finishes loading data & active test
+  useEffect(() => {
+    if (loading || loadingTest || pendingReloadScrollYRef.current === null) return
+    const targetY = pendingReloadScrollYRef.current
+    pendingReloadScrollYRef.current = null
+    const rafId = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'auto' })
+      })
+    })
+    return () => cancelAnimationFrame(rafId)
+  }, [loading, loadingTest, currentView, activeTest?.test_id])
 
   // 2. Countdown timer for Exam Mode
   useEffect(() => {
@@ -310,6 +465,9 @@ export default function App() {
   // Start a test (lazy-fetches full test JSON on first open, then caches in memory)
   const handleStartTest = async (test, paperKey, mode = 'study') => {
     saveDashboardScroll()
+    try {
+      sessionStorage.removeItem(VIEW_SCROLL_KEY)
+    } catch {}
     const targetView = paperKey === 'listening' ? 'listening' : 'reading'
     setActivePaperKey(paperKey)
     setExamMode(mode)
@@ -358,6 +516,9 @@ export default function App() {
   // Open Writing Practice view
   const handleStartWriting = () => {
     saveDashboardScroll()
+    try {
+      sessionStorage.removeItem(VIEW_SCROLL_KEY)
+    } catch {}
     setActiveTest({ title: 'English Writing Practice - WRITING TEST 01' })
     setActivePaperKey('writing')
     setExamMode('study')
@@ -369,6 +530,9 @@ export default function App() {
   // Open Speaking Practice view
   const handleStartSpeaking = () => {
     saveDashboardScroll()
+    try {
+      sessionStorage.removeItem(VIEW_SCROLL_KEY)
+    } catch {}
     setActiveTest({ title: 'A2.1 SPEAKING TEST (Tiếng Anh 1)' })
     setActivePaperKey('speaking')
     setExamMode('study')
@@ -543,6 +707,9 @@ export default function App() {
   // Navigate back to Dashboard directly
   const handleNavigateHome = () => {
     shouldRestoreDashboardScrollRef.current = true
+    try {
+      sessionStorage.removeItem(VIEW_SCROLL_KEY)
+    } catch {}
     setCurrentView('dashboard')
     setActiveTest(null)
     setActivePaperKey('')

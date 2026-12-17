@@ -89,7 +89,16 @@ export default function ReadingView({
     return map
   }, [result])
   
-  const [activePartIndex, setActivePartIndex] = useState(0)
+  const partStorageKey = test?.test_id ? `a2_active_part_${test.test_id}_${paperKey}` : null
+  const [activePartIndex, setActivePartIndex] = useState(() => {
+    if (!partStorageKey) return 0
+    try {
+      const saved = Number(sessionStorage.getItem(partStorageKey))
+      return Number.isInteger(saved) && saved >= 0 && saved < parts.length ? saved : 0
+    } catch {
+      return 0
+    }
+  })
   const [isMatrixOpen, setIsMatrixOpen] = useState(false)
   const [modalImage, setModalImage] = useState(null)
   const [mobileReadingTab, setMobileReadingTab] = useState('passage')
@@ -130,11 +139,16 @@ export default function ReadingView({
 
   // Automatically reset to 'passage' tab when user switches to a reading part
   useEffect(() => {
+    if (partStorageKey) {
+      try {
+        sessionStorage.setItem(partStorageKey, String(activePartIndex))
+      } catch {}
+    }
     if (currentPart && currentPart.part !== 1) {
       setMobileReadingTab('passage')
       setMobilePassageExpanded(true)
     }
-  }, [activePartIndex])
+  }, [activePartIndex, partStorageKey])
 
   // Automatically return to Part 1 when user resets all questions
   useEffect(() => {
