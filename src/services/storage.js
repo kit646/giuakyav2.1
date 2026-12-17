@@ -795,7 +795,26 @@ const parseGistSnapshot = async (gist) => {
   }
 }
 
-export const syncWithGitHubGist = async ({ mode = 'merge', tokenOverride, gistIdOverride } = {}) => {
+const areSnapshotsEqual = (a, b) => {
+  if (!a || !b) return false
+  try {
+    const stripVolatile = (s) => ({
+      meta: s.meta || { updatedAtByKey: {}, deletedKeys: {} },
+      settings: s.settings || {},
+      stats: s.stats || {},
+      answers: s.answers || {},
+      flagged: s.flagged || {},
+      results: s.results || {},
+    })
+    return JSON.stringify(stripVolatile(a)) === JSON.stringify(stripVolatile(b))
+  } catch (e) {
+    return false
+  }
+}
+
+let inFlightSyncPromise = Promise.resolve()
+
+const runSyncWithGitHubGistInternal = async ({ mode = 'merge', tokenOverride, gistIdOverride } = {}) => {
   const currentConfig = getSyncConfig()
   const rawToken = tokenOverride !== undefined ? tokenOverride : currentConfig.token
   const cleanToken = (rawToken || '').trim()
@@ -816,11 +835,11 @@ export const syncWithGitHubGist = async ({ mode = 'merge', tokenOverride, gistId
         ? ''
         : (currentConfig.gistId || '').trim()
 
-  const existingGist = await findExistingSyncGist(cleanToken, targetGistId)
-  const localSnapshot = exportAllStorageData()
+  let existingGist = await findExistingSyncGist(cleanToken, targetGistId)
   const nowIso = new Date().toISOString()
 
   if (!existingGist) {
+    const localSnapshot = exportAllStorageData()
     if (mode === 'pull') {
       throw new Error(
         'Chưa tìm thấy dữ liệu đồng bộ nào trên GitHub cho Token này. Hãy dùng "Đồng bộ 2 chiều" hoặc "Đẩy máy này lên Cloud" trên thiết bị đang có dữ liệu trước.'
@@ -865,39 +884,71 @@ export const syncWithGitHubGist = async ({ mode = 'merge', tokenOverride, gistId
     }
   }
 
-  const remoteSnapshot = await parseGistSnapshot(existingGist)
-  let finalSnapshot = localSnapshot
+  const maxPatchAttempts = 3
+  let finalSnapshot = exportAllStorageData()
+  let resultStatus = mode === 'pull' ? 'pulled' : mode === 'push' ? 'pushed' : 'merged'
 
   if (mode === 'pull') {
+    const remoteSnapshot = await parseGistSnapshot(existingGist)
     if (!remoteSnapshot) {
       throw new Error('Gist trên Cloud không có dữ liệu hợp lệ để tải về.')
     }
     finalSnapshot = replaceLocalWithSnapshot(remoteSnapshot)
   } else {
-    if (mode === 'merge' && remoteSnapshot) {
-      finalSnapshot = mergeStorageSnapshots(localSnapshot, remoteSnapshot)
-    }
-
-    const patchRes = await safeGitHubFetch(
-      `https://api.github.com/gists/${encodeURIComponent(existingGist.id)}`,
-      {
-        method: 'PATCH',
-        headers: {
-          ...buildGitHubHeaders(cleanToken),
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          description: 'A2 Key Master - Cloud Sync Data (Laptop & Mobile)',
-          files: {
-            [GIST_FILENAME]: {
-              content: JSON.stringify(finalSnapshot),
-            },
-          },
-        }),
+    for (let attempt = 0; attempt < maxPatchAttempts; attempt++) {
+      if (attempt > 0) {
+        // Re-fetch latest Gist after a 409 conflict / transient failure before retrying
+        await new Promise((r) => setTimeout(r, 600 + attempt * 400))
+        const refreshed = await fetchGistDetail(cleanToken, existingGist.id)
+        if (refreshed) existingGist = refreshed
       }
-    )
 
-    if (!patchRes.ok) {
+      const localSnapshot = exportAllStorageData()
+      const remoteSnapshot = await parseGistSnapshot(existingGist)
+      finalSnapshot =
+        mode === 'merge' && remoteSnapshot
+          ? mergeStorageSnapshots(localSnapshot, remoteSnapshot)
+          : localSnapshot
+
+      // Skip PATCH if cloud and local are already identical in merge mode (avoids redundant writes & 409s)
+      if (mode === 'merge' && remoteSnapshot && areSnapshotsEqual(finalSnapshot, remoteSnapshot)) {
+        resultStatus = 'up_to_date'
+        break
+      }
+
+      const patchRes = await safeGitHubFetch(
+        `https://api.github.com/gists/${encodeURIComponent(existingGist.id)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            ...buildGitHubHeaders(cleanToken),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            description: 'A2 Key Master - Cloud Sync Data (Laptop & Mobile)',
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(finalSnapshot),
+              },
+            },
+          }),
+        }
+      )
+
+      if (patchRes.ok) {
+        break
+      }
+
+      const retryable = patchRes.status === 409 || patchRes.status === 502 || patchRes.status === 503
+      if (retryable && attempt < maxPatchAttempts - 1) {
+        continue
+      }
+
+      if (patchRes.status === 409) {
+        throw new Error(
+          'Xung đột đồng bộ trên GitHub Gist (HTTP 409) do có thao tác trùng thời điểm. Vui lòng bấm đồng bộ lại sau vài giây.'
+        )
+      }
       throw new Error(`Không thể cập nhật dữ liệu lên GitHub Gist (HTTP ${patchRes.status}).`)
     }
   }
@@ -912,9 +963,19 @@ export const syncWithGitHubGist = async ({ mode = 'merge', tokenOverride, gistId
   })
 
   return {
-    status: mode === 'pull' ? 'pulled' : mode === 'push' ? 'pushed' : 'merged',
+    status: resultStatus,
     gistId: existingGist.id,
     snapshot: finalSnapshot,
     config: nextConfig,
   }
+}
+
+export const syncWithGitHubGist = (opts = {}) => {
+  // Serialize concurrent sync calls within the same tab so they never race on PATCH (HTTP 409)
+  const run = inFlightSyncPromise.then(
+    () => runSyncWithGitHubGistInternal(opts),
+    () => runSyncWithGitHubGistInternal(opts)
+  )
+  inFlightSyncPromise = run.catch(() => {})
+  return run
 }

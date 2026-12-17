@@ -149,6 +149,7 @@ export default function GitHubSyncModal({
       const statusTextMap = {
         created: `Đã kết nối @${result.config.githubUser} và tạo bản sao lưu mới trên Cloud! (${m.activeDraftCount} bài đang làm, ${m.completedCount} bài đã chấm điểm)`,
         merged: `Đồng bộ 2 chiều thành công với @${result.config.githubUser}! Hiện có ${m.activeDraftCount} bài đang làm và ${m.completedCount} bài đã chấm điểm.`,
+        up_to_date: `Dữ liệu đã khớp mới nhất với @${result.config.githubUser}! (${m.activeDraftCount} bài đang làm, ${m.completedCount} bài đã chấm điểm)`,
         pushed: `Đã đẩy toàn bộ dữ liệu máy này lên Cloud (@${result.config.githubUser}) thành công!`,
         pulled: `Đã tải dữ liệu từ Cloud về máy này thành công! (${m.activeDraftCount} bài đang làm, ${m.completedCount} bài đã chấm điểm)`,
       }
