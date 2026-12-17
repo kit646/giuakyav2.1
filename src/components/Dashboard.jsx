@@ -13,6 +13,8 @@ export default function Dashboard({
   progress = {},
   savedCounts = {},
   stats = {},
+  filter: controlledFilter,
+  onFilterChange,
   onStartTest,
   onStartWriting,
   onStartSpeaking,
@@ -20,7 +22,9 @@ export default function Dashboard({
   isMobileMode = false,
   onToggleViewMode
 }) {
-  const [filter, setFilter] = useState('all') // 'all' | 'official' | 'online' | 'reading' | 'listening'
+  const [localFilter, setLocalFilter] = useState('all') // 'all' | 'official' | 'online' | 'reading' | 'listening'
+  const filter = controlledFilter ?? localFilter
+  const setFilter = onFilterChange ?? setLocalFilter
   const scopeRef = useRef(null)
 
   // Hero entrance animation on initial mount

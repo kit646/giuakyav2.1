@@ -46,6 +46,13 @@ export default function App() {
   
   // App views: 'dashboard' | 'reading' | 'listening' | 'result'
   const [currentView, setCurrentView] = useState('dashboard')
+  const [dashboardFilter, setDashboardFilter] = useState(() => {
+    try {
+      return sessionStorage.getItem('a2_dashboard_filter') || 'all'
+    } catch {
+      return 'all'
+    }
+  })
   const [activeTest, setActiveTest] = useState(null)
   const [activePaperKey, setActivePaperKey] = useState('')
   const [examMode, setExamMode] = useState('study') // 'study' | 'exam'
@@ -66,6 +73,35 @@ export default function App() {
 
   const mainRef = useRef(null)
   const isFirstViewRef = useRef(true)
+  const dashboardScrollYRef = useRef(0)
+  const shouldRestoreDashboardScrollRef = useRef(false)
+
+  const handleDashboardFilterChange = (nextFilter) => {
+    setDashboardFilter(nextFilter)
+    dashboardScrollYRef.current = 0
+    try {
+      sessionStorage.setItem('a2_dashboard_filter', nextFilter)
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const saveDashboardScroll = () => {
+    if (currentView === 'dashboard') {
+      dashboardScrollYRef.current = window.scrollY || 0
+    }
+  }
+
+  // Restore scroll position when returning to Dashboard from a test view
+  useEffect(() => {
+    if (currentView !== 'dashboard' || !shouldRestoreDashboardScrollRef.current) return
+    shouldRestoreDashboardScrollRef.current = false
+    const targetY = dashboardScrollYRef.current || 0
+    const rafId = requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: 'auto' })
+    })
+    return () => cancelAnimationFrame(rafId)
+  }, [currentView])
 
   // Initialize Lenis smooth wheel scrolling synchronized with GSAP ScrollTrigger once
   useEffect(() => initLenisMotion(), [])
@@ -273,6 +309,7 @@ export default function App() {
 
   // Start a test (lazy-fetches full test JSON on first open, then caches in memory)
   const handleStartTest = async (test, paperKey, mode = 'study') => {
+    saveDashboardScroll()
     const targetView = paperKey === 'listening' ? 'listening' : 'reading'
     setActivePaperKey(paperKey)
     setExamMode(mode)
@@ -320,6 +357,7 @@ export default function App() {
 
   // Open Writing Practice view
   const handleStartWriting = () => {
+    saveDashboardScroll()
     setActiveTest({ title: 'English Writing Practice - WRITING TEST 01' })
     setActivePaperKey('writing')
     setExamMode('study')
@@ -330,6 +368,7 @@ export default function App() {
 
   // Open Speaking Practice view
   const handleStartSpeaking = () => {
+    saveDashboardScroll()
     setActiveTest({ title: 'A2.1 SPEAKING TEST (Tiếng Anh 1)' })
     setActivePaperKey('speaking')
     setExamMode('study')
@@ -503,6 +542,7 @@ export default function App() {
 
   // Navigate back to Dashboard directly
   const handleNavigateHome = () => {
+    shouldRestoreDashboardScrollRef.current = true
     setCurrentView('dashboard')
     setActiveTest(null)
     setActivePaperKey('')
@@ -510,7 +550,6 @@ export default function App() {
     setProgress(getAllTestProgress())
     setSavedCounts(getAllSavedAnswerCounts())
     setStats(getGlobalStats())
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // Toggle bilingual translation
@@ -590,6 +629,8 @@ export default function App() {
             progress={progress}
             savedCounts={savedCounts}
             stats={stats}
+            filter={dashboardFilter}
+            onFilterChange={handleDashboardFilterChange}
             onStartTest={handleStartTest}
             onStartWriting={handleStartWriting}
             onStartSpeaking={handleStartSpeaking}
